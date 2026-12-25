@@ -3,8 +3,8 @@
 use craft::behavior::{Cursor, CursorIcon, CursorPriority, IconId};
 use craft::keymap::CommandRef;
 use craft::menu::ThemeChoice;
-use craft::theme::{ModeChoice, Variant};
-use craft::ui::buttons::{Button, IconButton};
+use craft::theme::ModeChoice;
+use craft::ui::buttons::IconButton;
 use craft::ui::contract::{Bind, Outcome as _, Props as _, Show as _, ShowContainer as _};
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::popover::DropVeil;
@@ -124,21 +124,11 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     };
     // The button names the choice it shows; a click steps to the next one.
     let theme_label = format!("{}: {theme_label}", tl!("Display theme"));
-    let embedded = app.embedded;
     // The title bar sits a step darker than the menu and tool bars, so the shown tab, on the panel surface,
     // stands out from the rest and joins the bars under it (#9111, #10264).
     let out = TitleBar::new()
         .surface(SurfaceKind::Background)
         .trailing(|ui, _| {
-            // One click to the community, from anywhere in the app (hidden in embedded mode, #2490).
-            if !embedded {
-                Button::command("help.discord")
-                    .variant(Variant::GHOST)
-                    .label("Discord")
-                    .icon(IconId::new("messages-square"))
-                    .tooltip(tl!("Join the ArtCraft Discord"))
-                    .show(ui);
-            }
             IconButton::command(IconId::new("circle-help"), "help.shortcuts").show(ui);
             let theme_button = IconButton::command(IconId::new(theme_icon), ThemeChoice::NextMode.command()).label(theme_label.clone()).show(ui);
             let opener = theme_button.response().clone();

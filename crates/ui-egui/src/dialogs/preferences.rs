@@ -658,7 +658,7 @@ impl PreferencesModel for Prefs<'_> {
         ];
         #[cfg(not(target_arch = "wasm32"))]
         if self.agents.is_some() {
-            let keywords = "agents AI MCP ArtCraft Launcher control port folders";
+            let keywords = "agents AI MCP PWDS Strike Launcher control port folders";
             pages.push(PageSpec::custom(crate::agents::PAGE, tl!(crate::agents::PAGE_TITLE)).keywords(keywords));
         }
         pages

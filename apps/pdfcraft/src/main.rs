@@ -116,17 +116,17 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 }
 
 fn report_launch_profile_error(error: &str) {
-    let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("PdfCraft launch profile: {error}\n"));
+    let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("PDFStrike launch profile: {error}\n"));
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(err) = initialize_nightly_process_identity() {
-            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("PdfCraft launch profile: {err}\n"));
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("PDFStrike launch profile: {err}\n"));
             return;
         }
         let _ = rfd::MessageDialog::new()
-            .set_title("PdfCraft Nightly")
+            .set_title("PDFStrike Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -168,13 +168,13 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
 const USAGE: &str = "\
 Usage: pdfcraft [options] [files…]
 
-Opens the files in the PdfCraft desktop app.
+Opens the files in the PDFStrike desktop app.
 
 Options:
   --two-paged                 open command-line PDFs in noncontinuous two-page view
-  --new-window                open a window of its own instead of passing the files to a running PdfCraft
+  --new-window                open a window of its own instead of passing the files to a running PDFStrike
   --create-images [images…]   put the images in one PDF and ask for the page DPI
-  --combine files…            add the files to the Combine files tab, of a running PdfCraft if there is one (not on macOS);
+  --combine files…            add the files to the Combine files tab, of a running PDFStrike if there is one (not on macOS);
                               every argument after it is a file
   --control <PORT>            enable the UI control channel on 127.0.0.1:<PORT> (0: a free port, printed on stderr)
   --control-token-file <FILE> the control channel's token, from FILE (or --control-token <TOKEN>)
@@ -183,7 +183,7 @@ Options:
   -h, --help                  print this and exit
   --version                   print the version and exit
 
-To inspect, convert or edit PDFs from a script, use pdfcraft-cli (pdfcraft-cli --help).";
+To inspect, convert or edit PDFs from a script, use pdfcraft-cli (pdfcraft-cli --help) or pdfstrike (pdfstrike --help).";
 
 /// Print `text` for `--help` and `--version`. `println!` would panic on a full or closed
 /// standard output; this exits normally instead.
@@ -232,7 +232,7 @@ fn agents_link(ctx: &egui::Context, dir: std::path::PathBuf, launched: Option<Op
         });
         Ok(guard)
     });
-    let version = format!("PdfCraft {}", env!("CARGO_PKG_VERSION"));
+    let version = format!("PDFStrike {}", env!("CARGO_PKG_VERSION"));
     let agents = Agents::new(dir.clone(), version, switch, read_prefs(&dir), save, guard_for);
     match launched {
         Some(port) => agents.launched_with_control(port),
@@ -327,7 +327,7 @@ fn main() -> eframe::Result {
     }));
     let mut startup = startup::Arguments::parse_for_profile(raw_args.into_iter().map(text_arg), is_nightly());
     if startup.version {
-        return print_and_exit(&format!("pdfcraft {}", pdfcraft_engine::build_info::version()));
+        return print_and_exit(&format!("PDFStrike {}", pdfcraft_engine::build_info::version()));
     }
     if startup.help {
         return print_and_exit(USAGE);
@@ -1217,10 +1217,10 @@ mod nightly_bootstrap_tests {
     fn stable_defaults_and_nightly_version_line() {
         assert!(!is_nightly());
         assert_eq!(app_id(), APP_ID);
-        assert_eq!(app_title(), "PdfCraft");
+        assert_eq!(app_title(), "PDFStrike");
         assert_eq!(app_icon_png(), APP_ICON_PNG);
         assert!(!built_version().is_empty());
-        assert_eq!(nightly_version_line(), format!("PdfCraft {} (nightly-v1)", built_version()));
+        assert_eq!(nightly_version_line(), format!("PDFStrike {} (nightly-v1)", built_version()));
         assert!(initialize_nightly_process_identity().is_ok());
     }
 

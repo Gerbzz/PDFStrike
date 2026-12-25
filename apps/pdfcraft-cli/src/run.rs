@@ -240,7 +240,7 @@ fn mcp_live(
     let mut server = pdfcraft_automation::mcp::McpServer::routed(LiveSessions::new(cfg, make)).with_compact(compact);
     let _ = writeln!(
         std::io::stderr().lock(),
-        "pdfcraft-cli: MCP server on stdio (protocol {}{}); the open PdfCraft window while agents may use it (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, ArtCraft Launcher › Settings › AI agents), otherwise a session without a window; close stdin to stop",
+        "pdfcraft-cli: MCP server on stdio (protocol {}{}); the open PDFStrike window while agents may use it (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, PWDS Strike Launcher › Settings › AI agents), otherwise a session without a window; close stdin to stop",
         pdfcraft_automation::mcp::PROTOCOL_VERSIONS[0],
         if compact { ", compact tool list" } else { "" }
     );

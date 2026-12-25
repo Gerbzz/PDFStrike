@@ -14,7 +14,7 @@ const LOGO_WHITE: &[u8] = include_bytes!("../../../../assets/branding/PWDS-logo-
 /// address and the app acts on it; this one is no web address, so it is never opened.
 const COPY_LINK: &str = "pdfcraft:copy-version-info";
 
-/// What the About tab shows: PdfCraft's name, blurb and version, the ArtCraft brand, and the community links
+/// What the About tab shows: PDFStrike's name, blurb and version, the PWDS brand, and the project links
 /// with the Copy version info action after them. `version` is the one the running app gives for itself, so
 /// the tab shows the version that Copy version info copies.
 fn info(version: Option<&str>) -> AboutInfo {
@@ -30,11 +30,7 @@ fn info(version: Option<&str>) -> AboutInfo {
     info.links(
         pdfcraft_engine::links::LINKS
             .iter()
-            .enumerate()
-            .map(|(i, l)| {
-                let label = if i == 0 { tl!("Join our Discord") } else { tl!(l.label) };
-                AboutLink::new(label.to_string(), l.url).icon(IconId::new(l.icon))
-            })
+            .map(|l| AboutLink::new(tl!(l.label).to_string(), l.url).icon(IconId::new(l.icon)))
             .chain(std::iter::once(copy)),
     )
 }
@@ -117,7 +113,7 @@ mod tests {
             app.drain_text_copies(&egui::Context::default());
             let writes = recorded.lock().unwrap();
             assert_eq!(writes.len(), 1);
-            assert!(std::str::from_utf8(&writes[0]).unwrap().starts_with("PdfCraft "));
+            assert!(std::str::from_utf8(&writes[0]).unwrap().starts_with("PDFStrike "));
         }
     }
 }

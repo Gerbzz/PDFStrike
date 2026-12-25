@@ -43,10 +43,10 @@ mod agent_settings;
 
 pub use agent_settings::{read_prefs, read_settings};
 
-/// The id the ArtCraft Launcher's app list names PdfCraft by (its catalog id).
-pub const LAUNCHER_APP_ID: &str = "pdfcraft";
-/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/PdfCraft`).
-pub const APP_NAME: &str = "PdfCraft";
+/// The id the PWDS Strike Launcher's app list names PDFStrike by (its catalog id).
+pub const LAUNCHER_APP_ID: &str = "pdfstrike";
+/// The app's name in messages and its default agent folder.
+pub const APP_NAME: &str = "PDFStrike";
 /// The desktop app's file name beside the CLI (without `.exe`).
 pub const APP_EXE: &str = "pdfcraft";
 
@@ -68,8 +68,8 @@ pub fn allowed_now(connect_agents: bool) -> bool {
 /// `PDFCRAFT_CONFIG_DIR`, no home folder).
 pub fn settings_dir() -> Option<PathBuf> {
     use craft::settings::paths::{self, Portable, Probe};
-    let portable = Portable { markers: &["portable.txt", "PdfCraft.portable"], dir: "PdfCraftData" };
-    paths::resolve_named("pdfcraft", "PdfCraft", &portable, &craft::settings::Location::Auto, &Probe::default()).dir
+    let portable = Portable { markers: &["portable.txt", "PDFStrike.portable"], dir: "PDFStrikeData" };
+    paths::resolve_named("pdfstrike", "PDFStrike", &portable, &craft::settings::Location::Auto, &Probe::default()).dir
 }
 
 // ---- The open window ---------------------------------------------------------------------------
@@ -200,7 +200,7 @@ fn tool_entries() -> Vec<Value> {
         json!({"name": FOLDERS_TOOL, "title": "Agent folders", "description": FOLDERS_TOOL_DESCRIPTION,
             "inputSchema": object(json!({}), vec![]), "annotations": read_only("Agent folders")}),
         json!({"name": "ui_state", "title": "Window state",
-            "description": "The open PdfCraft window: its documents (name, path, page count, dirty), the active document, page and zoom, mode, panels, open dialog and notices. Needs the open window, with AI agents let in (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, ArtCraft Launcher › Settings › AI agents).",
+            "description": "The open PDFStrike window: its documents (name, path, page count, dirty), the active document, page and zoom, mode, panels, open dialog and notices. Needs the open window, with AI agents let in (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, PWDS Strike Launcher › Settings › AI agents).",
             "inputSchema": object(json!({}), vec![]), "annotations": read_only("Window state")}),
         json!({"name": "ui_inspect", "title": "Window controls",
             "description": "The controls of the open PdfCraft window in tree order: id, role, label, value, rect (points), enabled, toggled, focused. Filter by query (words in the label), role or focused; limit caps the list. Needs the open window.",
@@ -289,8 +289,7 @@ fn roots_for(folders: &AgentFolders, confine: bool) -> Result<Option<Arc<Automat
     let roots = AutomationRoots::new(folders.read.as_deref(), folders.write.as_deref())?;
     if roots.is_none() && confine {
         return Err(
-            "there is no agent folder (Documents/ArtCraft/Agents/PdfCraft could not be made, and none is set in Preferences › AI Integrations)"
-                .into(),
+            "there is no agent folder (default PDFStrike agent folder could not be made, and none is set in Preferences › AI Integrations)".into()
         );
     }
     Ok(roots)
@@ -499,7 +498,7 @@ impl Sessions for LiveSessions {
             match self.live.resolve()? {
                 Route::Window(window) => window_content(window.lock().unwrap_or_else(PoisonError::into_inner).call(&method, params)?),
                 Route::Headless(_) => Err(format!(
-                    "{name} needs the open PdfCraft window, and this session works without one: open PdfCraft with AI agents let in (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, ArtCraft Launcher › Settings › AI agents). The document tools work here."
+                    "{name} needs the open PDFStrike window, and this session works without one: open PDFStrike with AI agents let in (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, PWDS Strike Launcher › Settings › AI agents). The document tools work here."
                 )),
             }
         }))
@@ -507,7 +506,7 @@ impl Sessions for LiveSessions {
 
     fn instructions(&self) -> Option<&str> {
         Some(
-            "While PdfCraft's window is open and AI agents may use it (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, ArtCraft Launcher › Settings › AI agents), ui_state, ui_inspect, \
+            "While PDFStrike's window is open and AI agents may use it (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, PWDS Strike Launcher › Settings › AI agents), ui_state, ui_inspect, \
              ui_screenshot, ui_open, ui_command and control_call drive that window. The document tools work on documents this session \
              opens itself, not on the window's tabs: open and save files in the folders agent_folders names, and show a saved result in \
              the window with ui_open.",

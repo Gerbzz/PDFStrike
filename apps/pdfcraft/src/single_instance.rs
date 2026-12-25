@@ -183,7 +183,7 @@ pub fn claim(files: &[String], may_hand_off: bool, combine: bool, profile_root: 
     }
 }
 
-/// The socket in `%LOCALAPPDATA%\PdfCraft` (beside the crash-recovery folder), or inside the
+/// The socket in `%LOCALAPPDATA%\PDFStrike` (beside the crash-recovery folder), or inside the
 /// nightly profile's `single-instance` folder when running isolated; none when `%LOCALAPPDATA%` is unset.
 #[cfg(windows)]
 fn socket_path(profile_root: Option<&std::path::Path>) -> Option<std::path::PathBuf> {
@@ -196,10 +196,10 @@ fn socket_path(profile_root: Option<&std::path::Path>) -> Option<std::path::Path
     // own name so it never hands files to an installed copy (which keeps its settings elsewhere).
     // Never the portable folder itself: it may sit where other accounts can write (`C:\Tools`).
     let name = if pdfcraft_ui_egui::settings::portable_dir().is_some() { format!("portable-{name}") } else { name };
-    std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(|d| std::path::PathBuf::from(d).join("PdfCraft").join(name))
+    std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(|d| std::path::PathBuf::from(d).join("PDFStrike").join(name))
 }
 
-/// The socket in `$XDG_RUNTIME_DIR/pdfcraft`, or inside the nightly profile's `single-instance`
+/// The socket in `$XDG_RUNTIME_DIR/pdfstrike`, or inside the nightly profile's `single-instance`
 /// folder when running isolated; none when `$XDG_RUNTIME_DIR` is unset.
 #[cfg(all(unix, not(target_os = "macos")))]
 fn socket_path(profile_root: Option<&std::path::Path>) -> Option<std::path::PathBuf> {
@@ -210,7 +210,7 @@ fn socket_path(profile_root: Option<&std::path::Path>) -> Option<std::path::Path
     }
     // The XDG base directory spec makes it the user's own (mode 0700), so the folder inside it is
     // out of other accounts' reach whatever the umask.
-    var("XDG_RUNTIME_DIR").map(|d| std::path::PathBuf::from(d).join("pdfcraft").join(name))
+    var("XDG_RUNTIME_DIR").map(|d| std::path::PathBuf::from(d).join("pdfstrike").join(name))
 }
 
 /// The socket's file name for a display (`WAYLAND_DISPLAY`, else `DISPLAY`): a launch opens its

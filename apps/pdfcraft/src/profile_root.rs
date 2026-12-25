@@ -41,7 +41,7 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
     {
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs_env(key) {
-                roots.push(base.join("ArtCraft").join("PdfCraft"));
+                roots.push(base.join("PWDS").join("PDFStrike"));
             }
         }
     }
@@ -50,18 +50,18 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
     {
         roots.extend(["/usr/bin/pdfcraft", "/usr/local/bin/pdfcraft", "/opt/pdfcraft"].map(PathBuf::from));
         if let Some(home) = non_empty_abs_env("HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.pdfcraft"));
+            roots.push(home.join(".var/app/local.pdfstrike.app"));
         }
     }
 
     #[cfg(target_os = "macos")]
     {
-        roots.push(PathBuf::from("/Applications/PdfCraft.app"));
+        roots.push(PathBuf::from("/Applications/PDFStrike.app"));
         if let Some(home) = non_empty_abs_env("HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.pdfcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.pdfcraft.savedState"));
-            roots.push(home.join("Applications/PdfCraft.app"));
+            roots.push(library.join("Preferences/local.pdfstrike.app.plist"));
+            roots.push(library.join("Saved Application State/local.pdfstrike.app.savedState"));
+            roots.push(home.join("Applications/PDFStrike.app"));
         }
     }
 

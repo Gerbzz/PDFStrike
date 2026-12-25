@@ -3,6 +3,7 @@ name = "pdfcraft"
 description = "PDFStrike desktop app (built on PdfCraft)"
 version.workspace = true
 edition.workspace = true
+repository.workspace = true
 
 [lints]
 workspace = true
