@@ -24,7 +24,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -184,7 +184,7 @@ jobs:
           Get-ChildItem -Path $distDir -File | Format-Table Name, Length -AutoSize
 
       - name: Upload Windows x64 workflow artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PDFStrike-windows-x64
           path: |
