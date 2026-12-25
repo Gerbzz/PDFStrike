@@ -1,0 +1,17 @@
+{
+  "id": "pdfstrike",
+  "name": "PDFStrike",
+  "repo": "Gerbzz/PDFStrike",
+  "category": "office",
+  "lane": "bucket_a",
+  "upstream": "storytold/pdfcraft",
+  "upstream_commit": "ebbcabe3f90b9dc6a5dbd91cc90500eefda7ae72",
+  "stack": "rust-egui",
+  "binary_name": "pdfcraft.exe",
+  "cli_binary_name": "pdfstrike.exe",
+  "engine_cli_binary_name": "pdfcraft-cli.exe",
+  "portable_zip_pattern": "PDFStrike-windows-x64.zip",
+  "appdata_dir": "%APPDATA%\\PDFStrike",
+  "local_appdata_dir": "%LOCALAPPDATA%\\PDFStrike",
+  "release_workflow": ".github/workflows/release-windows.yml"
+}

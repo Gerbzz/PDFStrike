@@ -1,5 +1,3 @@
-//! PDFStrike's local editable PDF core.
-mod project;
-mod store;
+//! PDFStrike's local editable PDF CLI crate, re-exporting the unified workspace core.
 
-pub use project::{Edit, Project};
+pub use pdfstrike_project::{Edit, Project};

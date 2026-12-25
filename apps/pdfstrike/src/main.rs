@@ -32,10 +32,7 @@ fn main() -> ExitCode {
 }
 
 fn run(args: &[OsString]) -> Result<(), String> {
-    let command = args
-        .get(1)
-        .and_then(|s| s.to_str())
-        .ok_or("missing command")?;
+    let command = args.get(1).and_then(|s| s.to_str()).ok_or("missing command")?;
     match command {
         "help" | "--help" | "-h" => println!("{USAGE}"),
         "new" => {
@@ -47,104 +44,56 @@ fn run(args: &[OsString]) -> Result<(), String> {
                 return Err("project already exists; choose another destination".into());
             }
             project.save_project(&dest)?;
-            println!(
-                "Saved {} pages to {}",
-                project.page_count()?,
-                dest.display()
-            );
+            println!("Saved {} pages to {}", project.page_count()?, dest.display());
         }
         "info" => {
             exact(args, 3)?;
             let project = Project::open_project(&path(args, 2)?)?;
-            println!(
-                "{} pages; source {} bytes",
-                project.page_count()?,
-                project.source_bytes().len()
-            );
+            println!("{} pages; source {} bytes", project.page_count()?, project.source_bytes().len());
         }
         "move" => {
             exact(args, 5)?;
             let src = path(args, 2)?;
             let page = one_based(args, 3)?;
             let to = one_based(args, 4)?;
-            edit(
-                &src,
-                Edit::MovePages {
-                    indices: vec![page],
-                    to,
-                },
-            )?;
+            edit(&src, Edit::MovePages { indices: vec![page], to })?;
         }
         "delete" => {
             exact(args, 4)?;
-            edit(
-                &path(args, 2)?,
-                Edit::DeletePages {
-                    indices: vec![one_based(args, 3)?],
-                },
-            )?;
+            edit(&path(args, 2)?, Edit::DeletePages { indices: vec![one_based(args, 3)?] })?;
         }
         "rotate" => {
             exact(args, 5)?;
             let src = path(args, 2)?;
             let page = one_based(args, 3)?;
-            let degrees = text_arg(args, 4)?
-                .parse::<i64>()
-                .map_err(|_| "degrees must be an integer")?;
+            let degrees = text_arg(args, 4)?.parse::<i64>().map_err(|_| "degrees must be an integer")?;
             edit(&src, Edit::Rotate { page, degrees })?;
         }
         "note" => {
             exact(args, 7)?;
             let src = path(args, 2)?;
             let page = one_based(args, 3)?;
-            let x = text_arg(args, 4)?
-                .parse::<f64>()
-                .map_err(|_| "X must be a number")?;
-            let y = text_arg(args, 5)?
-                .parse::<f64>()
-                .map_err(|_| "Y must be a number")?;
-            edit(
-                &src,
-                Edit::Note {
-                    page,
-                    at: [x, y],
-                    text: text_arg(args, 6)?.into(),
-                },
-            )?;
+            let x = text_arg(args, 4)?.parse::<f64>().map_err(|_| "X must be a number")?;
+            let y = text_arg(args, 5)?.parse::<f64>().map_err(|_| "Y must be a number")?;
+            edit(&src, Edit::Note { page, at: [x, y], text: text_arg(args, 6)?.into() })?;
         }
         "highlight" => {
             exact(args, 8)?;
             let page = one_based(args, 3)?;
             let mut rect = [0.0; 4];
             for (index, value) in rect.iter_mut().enumerate() {
-                *value = text_arg(args, index + 4)?
-                    .parse::<f64>()
-                    .map_err(|_| "highlight coordinates must be numbers")?;
+                *value = text_arg(args, index + 4)?.parse::<f64>().map_err(|_| "highlight coordinates must be numbers")?;
             }
             edit(&path(args, 2)?, Edit::Highlight { page, rect })?;
         }
         "field-text" => {
             exact(args, 5)?;
-            edit(
-                &path(args, 2)?,
-                Edit::TextField {
-                    name: text_arg(args, 3)?.into(),
-                    value: text_arg(args, 4)?.into(),
-                },
-            )?;
+            edit(&path(args, 2)?, Edit::TextField { name: text_arg(args, 3)?.into(), value: text_arg(args, 4)?.into() })?;
         }
         "field-check" => {
             exact(args, 5)?;
-            let checked = text_arg(args, 4)?
-                .parse::<bool>()
-                .map_err(|_| "checkbox value must be true or false")?;
-            edit(
-                &path(args, 2)?,
-                Edit::CheckBox {
-                    name: text_arg(args, 3)?.into(),
-                    checked,
-                },
-            )?;
+            let checked = text_arg(args, 4)?.parse::<bool>().map_err(|_| "checkbox value must be true or false")?;
+            edit(&path(args, 2)?, Edit::CheckBox { name: text_arg(args, 3)?.into(), checked })?;
         }
         "undo" | "redo" => {
             exact(args, 3)?;
@@ -166,11 +115,7 @@ fn run(args: &[OsString]) -> Result<(), String> {
                 return Err("output already exists; choose another destination".into());
             }
             project.export_to_new_file(&dest)?;
-            println!(
-                "Exported {} pages to {}",
-                project.page_count()?,
-                dest.display()
-            );
+            println!("Exported {} pages to {}", project.page_count()?, dest.display());
         }
         _ => return Err(format!("unknown command: {command}")),
     }
@@ -181,44 +126,25 @@ fn edit(path: &Path, command: Edit) -> Result<(), String> {
     let mut project = Project::open_project(path)?;
     project.apply(command)?;
     project.save_project(path)?;
-    println!(
-        "Saved {} pages to {}",
-        project.page_count()?,
-        path.display()
-    );
+    println!("Saved {} pages to {}", project.page_count()?, path.display());
     Ok(())
 }
 
 fn path(args: &[OsString], index: usize) -> Result<PathBuf, String> {
-    args.get(index)
-        .map(PathBuf::from)
-        .ok_or_else(|| format!("missing argument {index}"))
+    args.get(index).map(PathBuf::from).ok_or_else(|| format!("missing argument {index}"))
 }
 
 fn text_arg(args: &[OsString], index: usize) -> Result<&str, String> {
-    args.get(index)
-        .and_then(|a| a.to_str())
-        .ok_or_else(|| format!("argument {index} must be text"))
+    args.get(index).and_then(|a| a.to_str()).ok_or_else(|| format!("argument {index} must be text"))
 }
 
 fn one_based(args: &[OsString], index: usize) -> Result<usize, String> {
-    let n = text_arg(args, index)?
-        .parse::<usize>()
-        .map_err(|_| format!("argument {index} must be a positive page number"))?;
-    n.checked_sub(1)
-        .ok_or_else(|| format!("argument {index} must be at least 1"))
+    let n = text_arg(args, index)?.parse::<usize>().map_err(|_| format!("argument {index} must be a positive page number"))?;
+    n.checked_sub(1).ok_or_else(|| format!("argument {index} must be at least 1"))
 }
 
 fn exact(args: &[OsString], count: usize) -> Result<(), String> {
-    if args.len() == count {
-        Ok(())
-    } else {
-        Err(format!(
-            "expected {} arguments, got {}",
-            count - 1,
-            args.len().saturating_sub(1)
-        ))
-    }
+    if args.len() == count { Ok(()) } else { Err(format!("expected {} arguments, got {}", count - 1, args.len().saturating_sub(1))) }
 }
 
 fn read_limited(path: &Path, max: u64) -> Result<Vec<u8>, String> {
