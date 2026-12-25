@@ -155,7 +155,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     if files.is_empty() && app.recent_limit > 0 {
         screen = screen.max_recent(0).section(StartPlace::AfterSections, |ui, _| {
             Section::fixed(tl!("Recent").to_string()).strength(HeaderStrength::Heading).quiet_header().show(ui, |ui, _| {
-                Text::new(tl!("Files you open in PdfCraft appear here. Drop a PDF anywhere to open it.").to_string()).shade(Shade::Muted).show(ui);
+                Text::new(tl!("Files you open in PDFStrike appear here. Drop a PDF anywhere to open it.").to_string()).shade(Shade::Muted).show(ui);
             });
         });
     }
@@ -169,10 +169,10 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .offers_open(false)
         .pinned_title(tl!("Folders").to_string())
         .section(StartPlace::BeforeRecent, |ui, _| {
-            let _ = Text::new(tl!("Welcome to PdfCraft").to_string()).role(TypeRole::Display).show(ui);
-            let _ = Text::new(tl!("An open-source PDF workbench — local, private, and scriptable.").to_string()).show(ui);
+            let _ = Text::new(tl!("Welcome to PDFStrike").to_string()).role(TypeRole::Display).show(ui);
+            let _ = Text::new(tl!("Make focused changes while keeping the original PDF.").to_string()).show(ui);
         });
-    if community_card {
+    if false && community_card {
         screen = screen.section(StartPlace::BeforeRecent, |ui, _| {
             Stack::new().label(tl!("Join the ArtCraft community")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Roomy).show(ui, |ui, _| {
                 Row::new().fill_width().align(RowAlign::SpaceBetween).show(ui, |ui, _| {
@@ -232,9 +232,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         })
         .section(StartPlace::AfterSections, |ui, _| {
             let _ = Text::new(tl!("Privacy").to_string()).role(TypeRole::SectionCaption).shade(Shade::Muted).show(ui);
-            let _ =
-                Text::new(tl!("PdfCraft works offline. No telemetry, no account, and no cloud processing unless you add a provider.").to_string())
-                    .show(ui);
+            let _ = Text::new(tl!("PDFStrike works offline. No telemetry, no account, and no cloud processing.").to_string()).show(ui);
         });
     #[cfg(not(target_arch = "wasm32"))]
     {

@@ -8,12 +8,12 @@ use craft::ui::dialog::DialogResult;
 #[cfg(not(target_arch = "wasm32"))]
 use craft::update::stack_dialogs::{CheckChoice, UpdateCheckDialog};
 #[cfg(not(target_arch = "wasm32"))]
-use craft::update::updater::{Action, Status};
+use craft::update::updater::Status;
 
 use crate::PdfCraftApp;
 
-/// Where every PdfCraft release is listed.
-pub const RELEASES_PAGE: &str = "https://github.com/storytold/pdfcraft/releases";
+/// Where PDFStrike releases are listed (update checks are disabled in this local build).
+pub const RELEASES_PAGE: &str = "https://github.com/Gerbzz/PDFStrike/releases";
 
 impl PdfCraftApp {
     /// Whether the app asks for a newer release on its first frame (off until the desktop app turns it on).
@@ -22,55 +22,15 @@ impl PdfCraftApp {
         self.startup_check = on;
     }
 
-    /// Help ▸ Check for updates: ask for the latest release. The result dialog opens while the
-    /// updater's status is not idle ([`Self::update_logic`]).
+    /// Help ▸ Check for updates: disabled in PDFStrike local builds.
     pub fn check_for_updates(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
-        self.updater.check_now();
-        #[cfg(target_arch = "wasm32")]
-        self.open_url(RELEASES_PAGE);
+        self.notify("PDFStrike has no configured update service.");
     }
 
-    /// One frame of the update flow, before the dialog host runs: starts the checks, drives the
-    /// startup prompt, shows the result of a check and carries out what they ask for.
+    /// Update checks are disabled in PDFStrike local builds.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn update_logic(&mut self, ctx: &egui::Context) {
-        self.updater.tick(ctx);
-        // Settled on the first frame: a preference turned on later waits for the next start.
-        if std::mem::take(&mut self.startup_check) && self.update_check_at_start {
-            if self.last_update_prompt_day == Some(self.session.today()) {
-                // A previous installation can still have finished or failed since the prompt appeared.
-                self.updater.read_last_update();
-            } else {
-                self.updater.check_at_start();
-            }
-        }
-        // Answer any closed check-result dialog before `show_update_check`, so dismissing or
-        // restarting does not immediately reopen the dialog while `status` is still non-idle.
-        let dirty: Vec<usize> = (0..self.views.len()).filter(|&i| self.has_unsaved_work(i)).collect();
-        self.answer_update_check(ctx, dirty.is_empty());
-        self.show_update_check(ctx);
-
-        // The restart helper is scheduled before the app closes, so no update starts over unsaved work.
-        let can_save = dirty.iter().all(|&i| self.saves_in_place(i));
-        match self.updater.run_with_save(&mut self.dialogs, dirty.is_empty(), can_save) {
-            Action::OpenUrl(url) => self.open_url(&url),
-            Action::Close => {
-                self.request_quit(ctx);
-            }
-            // `None`, and any later action this app doesn't know: nothing to do this frame.
-            _ => {}
-        }
-        if self.updater.take_save_request() {
-            let mut saved = true;
-            for &i in &dirty {
-                saved &= self.save_view(ctx, i, crate::editing::SaveTarget::InPlace);
-            }
-            if !saved {
-                // The save path has told the user why.
-                self.updater.save_stopped(None);
-            }
-        }
+    pub(crate) fn update_logic(&mut self, _ctx: &egui::Context) {
+        let _ = std::mem::take(&mut self.startup_check);
     }
 
     /// Without an updater the web build has nothing to run.
@@ -80,6 +40,7 @@ impl PdfCraftApp {
     /// Whether tab `index` saves in place without a question: it has a path that is no mail
     /// temporary copy and none read back from a recovery sidecar.
     #[cfg(not(target_arch = "wasm32"))]
+    #[allow(dead_code)]
     fn saves_in_place(&self, index: usize) -> bool {
         let Some(view) = self.views.get(index) else { return false };
         let path = self.session.get(view.id).and_then(|d| d.path.as_deref());
@@ -89,6 +50,7 @@ impl PdfCraftApp {
     /// Keeps the check-result dialog on the host while the updater has something to report, and
     /// feeds it.
     #[cfg(not(target_arch = "wasm32"))]
+    #[allow(dead_code)]
     fn show_update_check(&mut self, ctx: &egui::Context) {
         if matches!(self.updater.status(), Status::Idle) {
             if self.dialogs.is_open::<UpdateCheckDialog>() {
@@ -112,6 +74,7 @@ impl PdfCraftApp {
     /// dismisses the result and asks about them through the quit path; Cancel there leaves the
     /// update ready.
     #[cfg(not(target_arch = "wasm32"))]
+    #[allow(dead_code)]
     fn answer_update_check(&mut self, ctx: &egui::Context, clean: bool) {
         let choice = match self.dialogs.take::<UpdateCheckDialog>() {
             Some(DialogResult::Ok(choice)) => choice,

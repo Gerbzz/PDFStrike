@@ -25,10 +25,9 @@ const DELAY_LOADED: [&str; 2] = ["windows.data.pdf.dll", "prntvpt.dll"];
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=src/build_channel.rs");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/pdfcraft.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/pdfcraft-nightly.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/pdfcraft-document.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/pdfstrike-geometric.ico");
     println!("cargo:rerun-if-changed=src/windows_manifest.rs");
+    println!("cargo:rerun-if-env-changed=PDFSTRIKE_REQUIRE_WINRES");
     println!("cargo:rerun-if-env-changed=PDFCRAFT_REQUIRE_WINRES");
     println!("cargo:rerun-if-env-changed=PDFCRAFT_BUILD_SHA");
     println!("cargo:rerun-if-env-changed=PDFCRAFT_BUILD_CHANNEL");
@@ -71,19 +70,17 @@ fn main() {
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
         .set_manifest(windows_manifest::WINDOWS_MANIFEST)
-        .set("ProductName", if nightly { "PdfCraft Nightly" } else { "PdfCraft" })
-        .set("FileDescription", if nightly { "PdfCraft Nightly PDF workbench" } else { "PdfCraft PDF workbench" })
-        .set("LegalCopyright", "Copyright (c) the PdfCraft contributors. MIT OR Apache-2.0.")
+        .set("ProductName", if nightly { "PDFStrike Nightly" } else { "PDFStrike" })
+        .set("FileDescription", if nightly { "PDFStrike Nightly local PDF editor" } else { "PDFStrike local PDF editor" })
+        .set("LegalCopyright", "PDFStrike adaptation. PdfCraft contributors credited in NOTICE.")
         .set("OriginalFilename", "pdfcraft.exe")
         .set("InternalName", "pdfcraft");
     if nightly {
         // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", &built_version);
-    } else {
-        res.set_icon_with_id("../../assets/app-icon/pdfcraft-document.ico", "2");
     }
     if let Err(e) = res.compile() {
-        if std::env::var_os("PDFCRAFT_REQUIRE_WINRES").is_some() {
+        if std::env::var_os("PDFSTRIKE_REQUIRE_WINRES").is_some() || std::env::var_os("PDFCRAFT_REQUIRE_WINRES").is_some() {
             println!("cargo::error=embedding Windows resources failed: {e}");
             return;
         }

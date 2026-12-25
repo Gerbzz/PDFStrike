@@ -51,6 +51,7 @@ mod compositor_gpu;
 #[cfg(target_os = "windows")]
 mod desktop_monitors;
 mod launch_profile;
+mod legacy_import;
 mod nightly_session;
 mod process_identity;
 mod profile_root;
@@ -68,20 +69,19 @@ mod window_raise;
 mod windows_manifest;
 
 /// Freedesktop app id: the `.desktop` file name and the hicolor icon name.
-const APP_ID: &str = "ai.storyteller.pdfcraft";
-const NIGHTLY_APP_ID: &str = "ai.storyteller.pdfcraft.nightly";
+const APP_ID: &str = "local.pdfstrike.app";
+const NIGHTLY_APP_ID: &str = "local.pdfstrike.app.nightly";
 
-/// The app icon (assets/app-icon/README.md). macOS gets the version on Apple's icon grid, with a
-/// transparent margin; Windows and Linux get the full-bleed tile.
+/// The PDFStrike geometric app icon.
 #[cfg(target_os = "macos")]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfcraft-1024.png");
+const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfstrike-geometric-1024.png");
 #[cfg(not(target_os = "macos"))]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.pdfcraft.png");
+const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfstrike-geometric-256.png");
 
 #[cfg(target_os = "macos")]
-const NIGHTLY_APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfcraft-nightly-1024.png");
+const NIGHTLY_APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfstrike-geometric-1024.png");
 #[cfg(not(target_os = "macos"))]
-const NIGHTLY_APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfcraft-nightly.png");
+const NIGHTLY_APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfstrike-geometric-256.png");
 
 fn is_nightly() -> bool {
     launch_profile::current().is_nightly()
@@ -92,7 +92,7 @@ fn app_id() -> &'static str {
 }
 
 fn app_title() -> &'static str {
-    if is_nightly() { "PdfCraft Nightly" } else { "PdfCraft" }
+    if is_nightly() { "PDFStrike Nightly" } else { "PDFStrike" }
 }
 
 fn app_icon_png() -> &'static [u8] {
@@ -104,7 +104,7 @@ fn built_version() -> &'static str {
 }
 
 fn nightly_version_line() -> String {
-    format!("PdfCraft {} (nightly-v1)", built_version())
+    format!("PDFStrike {} (nightly-v1)", built_version())
 }
 
 fn initialize_nightly_process_identity() -> Result<(), String> {
@@ -247,34 +247,8 @@ fn portable() -> bool {
 
 /// Move the settings and crash-recovery folders of the app's former name, PrintCraft, to the new
 /// name once, so an upgrade keeps recent files, preferences and unsaved work. Best effort: a
-/// folder is left alone when the new one already exists or the move fails. A portable copy leaves
-/// the per-user folders alone.
-fn migrate_legacy_folders() {
-    if is_nightly() || portable() {
-        return;
-    }
-    let mut moves = vec![(eframe::storage_dir("PrintCraft"), eframe::storage_dir("PdfCraft"))];
-    // Recovery lives in the settings folder except on Windows, where it is under %LOCALAPPDATA%.
-    if cfg!(windows) {
-        let local = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
-        moves.push((local.as_ref().map(|d| d.join("PrintCraft")), local.map(|d| d.join("PdfCraft"))));
-    }
-    for (old, new) in moves {
-        let (Some(old), Some(new)) = (old, new) else { continue };
-        if !old.is_dir() || new.exists() {
-            continue;
-        }
-        if let Some(parent) = new.parent()
-            && let Err(error) = std::fs::create_dir_all(parent)
-        {
-            log::warn!("could not create {}: {error}", parent.display());
-        }
-        match std::fs::rename(&old, &new) {
-            Ok(()) => log::info!("moved {} to {}", old.display(), new.display()),
-            Err(e) => log::warn!("moving {} to {}: {e}", old.display(), new.display()),
-        }
-    }
-}
+/// PDFStrike keeps its own settings folder and never migrates another application's data.
+fn migrate_legacy_folders() {}
 
 /// An argument as text. `std::env::args` panics on one that isn't UTF-8, which a Latin-1 or
 /// Shift-JIS file name on Linux is. The app opens paths as `str`, so such a name can't be opened:
@@ -327,15 +301,9 @@ fn main() -> eframe::Result {
     // aws-lc detects the CPU's features here, where it used to before `main` (`init_crypto`).
     pdfcraft_engine::sign::init_crypto();
     let Some(raw_args) = prepare_launch() else { return Ok(()) };
-    // Windows: the update helper is a copy of this program started with `--finish-update`.
-    #[cfg(windows)]
-    if !is_nightly()
-        && let Some(result) = craft_update::self_update::finish(&pdfcraft_ui_egui::UPDATE_APP, &raw_args)
-    {
-        std::process::exit(i32::from(result.is_err()));
-    }
-    // First, so the panic hook and every start-up warning are recorded.
-    let logger = craft::platform::logs::install(craft::platform::logs::LogNames::new("pdfcraft"));
+    let _ = &raw_args;
+    // Upstream self-update helper is disabled in PDFStrike local builds.
+    let logger = craft::platform::logs::install(craft::platform::logs::LogNames::new("pdfstrike"));
     if let Some(value) = pdfcraft_platform::crypto_env::dropped() {
         let name = pdfcraft_platform::crypto_env::IA32CAP;
         log::warn!("{name} was set to {value}; PdfCraft started again without it (aws-lc stops on a CPU feature the processor lacks)");
@@ -396,7 +364,7 @@ fn main() -> eframe::Result {
     } else if portable() {
         settings_dir()
     } else {
-        eframe::storage_dir("PdfCraft")
+        eframe::storage_dir("PDFStrike")
     };
     if let (Some(logger), Some(dir)) = (logger, data_dir) {
         match logger.attach_dir(&dir.join("logs")) {
@@ -870,30 +838,26 @@ fn app_creator<'a>(
         }
         startup_stage(startup_time, "restoring session and opening requested documents");
         let defer_layout = two_paged && !files.is_empty() && !create_images;
+        let project_file = files.iter().find(|f| f.to_ascii_lowercase().ends_with(".pdfstrike")).map(std::path::PathBuf::from);
+        let doc_files: Vec<String> = files.iter().filter(|f| !f.to_ascii_lowercase().ends_with(".pdfstrike")).cloned().collect();
         if create_images {
             // As for an image that can't be read: the import stops, rather than making a PDF
             // without the image.
             if !skipped.is_empty() {
                 app.notify_fmt("Couldn't read {name}: {e}", &[("name", &skipped.join(", ")), ("e", "the name is not UTF-8")]);
-            } else if let Err(e) = app.begin_image_import_paths(&cc.egui_ctx, &files) {
+            } else if let Err(e) = app.begin_image_import_paths(&cc.egui_ctx, &doc_files) {
                 app.notify(e);
             }
         } else if combine {
             app.reopen_last_files(&[]);
-            app.combine_paths(&cc.egui_ctx, &files);
+            app.combine_paths(&cc.egui_ctx, &doc_files);
         } else {
             // With the preference on, last session's files come back first; files named on
             // the command line open after them, in front (#442).
-            app.reopen_last_files(&files);
-            startup::open_files(&mut app, &files, two_paged);
+            app.reopen_last_files(&doc_files);
+            startup::open_files(&mut app, &doc_files, two_paged);
         }
-        // An update that failed after the last session closed (#5546). Only the Windows update
-        // helper records one, and only Windows builds take craft-update. After the files open, so
-        // a file error shows with it instead of replacing it.
-        #[cfg(windows)]
-        if let Ok(paths) = craft_update::Paths::for_app(&pdfcraft_ui_egui::UPDATE_APP) {
-            notify_failed_update(&mut app, &paths);
-        }
+        // Upstream update failure notices are disabled in PDFStrike local builds.
         for (k, v) in options {
             let result = if defer_layout && k == "layout" { app.set_launch_layout(&v) } else { app.set_option(&cc.egui_ctx, &k, &v) };
             if let Err(e) = result {
@@ -901,10 +865,13 @@ fn app_creator<'a>(
             }
         }
         if !create_images && !skipped.is_empty() {
-            app.notify_fmt("Left out because the name is not UTF-8, so PdfCraft can't use it: {names}", &[("names", &skipped.join(", "))]);
+            app.notify_fmt("Left out because the name is not UTF-8, so PDFStrike can't use it: {names}", &[("names", &skipped.join(", "))]);
         }
         startup_stage(startup_time, "entering UI event loop");
         app.startup_time = Some(startup_time);
+        if let Some(path) = project_file {
+            legacy_import::open_legacy_project(&mut app, &cc.egui_ctx, &path);
+        }
         Ok(Box::new(app))
     })
 }
@@ -915,15 +882,13 @@ fn app_creator<'a>(
 /// `unsafe` calls.
 fn notify_software_renderer(app: &mut PdfCraftApp, device_type: eframe::wgpu::DeviceType) {
     if device_type == eframe::wgpu::DeviceType::Cpu {
-        app.notify_tr("PdfCraft is drawing without a graphics processor, so it may be slow. Updating the graphics driver may help.");
+        app.notify_tr("PDFStrike is drawing without a graphics processor, so it may be slow. Updating the graphics driver may help.");
     }
 }
 
-/// Tell the user why the last update didn't install. On Windows a helper installs it once the app
-/// has closed; when that fails, the helper starts the old copy again and leaves the reason for its
-/// next start. Read by nothing, it left the reporter of #5546 with the same update offered again
-/// and no reason.
+/// Update failure notices are disabled in PDFStrike local builds.
 #[cfg(windows)]
+#[allow(dead_code)]
 fn notify_failed_update(app: &mut PdfCraftApp, paths: &craft_update::Paths) {
     // The helper writes one line, but the file sits in the user's folder: a longer one is cut,
     // so a notice can't fill the window and the log line stays a line. Both ends are kept, since

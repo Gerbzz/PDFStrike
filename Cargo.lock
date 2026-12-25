@@ -6420,6 +6420,7 @@ dependencies = [
  "pdfcraft-engine",
  "pdfcraft-platform",
  "pdfcraft-ui-egui",
+ "pdfstrike-project",
  "pollster 1.0.1",
  "raw-window-handle",
  "rfd",
@@ -7028,6 +7029,32 @@ dependencies = [
  "pdfcraft-model",
  "proptest",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "pdfstrike"
+version = "0.1.0"
+dependencies = [
+ "pdfcraft-annot",
+ "pdfcraft-cos",
+ "pdfcraft-forms",
+ "pdfcraft-organize",
+ "pdfstrike-project",
+ "zip",
+]
+
+[[package]]
+name = "pdfstrike-project"
+version = "0.1.0"
+dependencies = [
+ "pdfcraft-annot",
+ "pdfcraft-cos",
+ "pdfcraft-forms",
+ "pdfcraft-organize",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "zip",
 ]
 
 [[package]]

@@ -9,17 +9,23 @@
 // The settings object in `persist` is one `json!` literal past the default limit of 128.
 #![recursion_limit = "256"]
 
-/// PdfCraft as craft-update knows it, with its 128 px icon and accent colour: the update
-/// prompt shows both, and an AppImage's menu entry gets the icon.
+/// PDFStrike metadata for `craft::update::app::App` (upstream auto-updates are disabled).
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.pdfcraft.png")),
-    accent: Some([0xb7, 0x02, 0x28]),
-    ..craft::update::suite::PDFCRAFT
+    id: "pdfstrike",
+    name: "PDFStrike",
+    tagline: "Local PDF workbench",
+    repo: "Gerbzz/PDFStrike",
+    former_ids: &[],
+    former_names: &[],
+    icon_png: Some(include_bytes!("../../../assets/app-icon/pdfstrike-geometric-256.png")),
+    accent: Some([0xf9, 0x73, 0x16]),
+    developer: "PWDS",
+    bundle_id_override: Some("local.pdfstrike.app"),
 };
 
-/// PdfCraft as the framework's services know it (the host, About, recovery).
-pub const APP_INFO: craft::host::AppInfo = craft::host::AppInfo { id: "pdfcraft", name: "PdfCraft", version: env!("CARGO_PKG_VERSION") };
+/// PDFStrike as the framework's services know it (the host, About, recovery).
+pub const APP_INFO: craft::host::AppInfo = craft::host::AppInfo { id: "pdfstrike", name: "PDFStrike", version: env!("CARGO_PKG_VERSION") };
 
 /// Translate an English UI string into the current language (see [`i18n`]).
 macro_rules! tl {

@@ -1,0 +1,14 @@
+[package]
+name = "pdfstrike"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pdfstrike-project = { path = "../../crates/pdfstrike-project" }
+
+[dev-dependencies]
+pdfcraft-annot = { workspace = true }
+pdfcraft-cos = { workspace = true }
+pdfcraft-forms = { workspace = true }
+pdfcraft-organize = { workspace = true }
+zip = { version = "9.1", default-features = false, features = ["deflate-flate2"] }

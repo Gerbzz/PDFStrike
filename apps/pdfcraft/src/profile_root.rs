@@ -5,24 +5,24 @@ use std::path::PathBuf;
 use craft_nightly::AppProfileSpec;
 
 /// The app id of the nightly Flatpak bundle (`packaging/linux/flatpak-bundle.sh`).
-pub const NIGHTLY_FLATPAK_ID: &str = "ai.storyteller.pdfcraft.nightly";
+pub const NIGHTLY_FLATPAK_ID: &str = "local.pdfstrike.app.nightly";
 
 /// The app id eframe derives stable's storage folder from.
-const STABLE_APP_ID: &str = "ai.storyteller.pdfcraft";
+const STABLE_APP_ID: &str = "local.pdfstrike.app";
 
 /// The subfolder autosave and recovery write inside a nightly profile.
 pub const AUTOSAVE: &str = "autosave";
 
-const STABLE_DIR_NAMES: [&str; 3] = ["pdfcraft", "PdfCraft", "PrintCraft"];
-const FORBIDDEN_ENV_VARS: [&str; 1] = ["PDFCRAFT_CONFIG_DIR"];
-const PORTABLE_MARKERS: [&str; 3] = ["portable.txt", "PdfCraft.portable", "PdfCraftData"];
+const STABLE_DIR_NAMES: [&str; 2] = ["pdfstrike", "PDFStrike"];
+const FORBIDDEN_ENV_VARS: [&str; 1] = ["PDFSTRIKE_CONFIG_DIR"];
+const PORTABLE_MARKERS: [&str; 3] = ["portable.txt", "PDFStrike.portable", "PDFStrikeData"];
 const PROFILE_FOLDERS: [&str; 5] = [AUTOSAVE, "logs", "single-instance", "dictionary", "Digital IDs"];
 
-/// Builds PDFCraft's [`AppProfileSpec`] for `craft_nightly` validation.
+/// Builds PDFStrike's [`AppProfileSpec`] for `craft_nightly` validation.
 pub fn spec() -> AppProfileSpec {
     AppProfileSpec {
-        app_id: "pdfcraft",
-        display_name: "PdfCraft",
+        app_id: "pdfstrike",
+        display_name: "PDFStrike",
         stable_dir_names: &STABLE_DIR_NAMES,
         stable_package_id: STABLE_APP_ID,
         nightly_package_id: NIGHTLY_FLATPAK_ID,
@@ -110,10 +110,10 @@ mod tests {
     #[test]
     fn spec_preserves_pdfcraft_isolation_contract() {
         let spec = spec();
-        assert_eq!(spec.app_id, "pdfcraft");
-        assert_eq!(spec.display_name, "PdfCraft");
+        assert_eq!(spec.app_id, "pdfstrike");
+        assert_eq!(spec.display_name, "PDFStrike");
         assert_eq!(spec.stable_dir_names, &STABLE_DIR_NAMES);
-        assert_eq!(spec.stable_package_id, "ai.storyteller.pdfcraft");
+        assert_eq!(spec.stable_package_id, "local.pdfstrike.app");
         assert_eq!(spec.nightly_package_id, NIGHTLY_FLATPAK_ID);
         assert_eq!(nightly_flatpak_id(spec.app_id), NIGHTLY_FLATPAK_ID);
         assert_eq!(spec.profile_root_env, None);

@@ -5,12 +5,10 @@ use craft::ui::patterns::form_dialogs::{AboutImage, AboutInfo, AboutLink, AboutT
 
 use crate::PdfCraftApp;
 
-/// The ArtCraft mark, unmodified (AGENTS.md §1.2); the framework draws it through its SVG picture.
-const MARK: &[u8] = include_bytes!("../../../../docs/brand/artcraft-mark.svg");
-/// The ArtCraft wordmark for a light theme.
-const LOGO: &[u8] = include_bytes!("../../../../docs/brand/artcraft-logo.svg");
-/// The ArtCraft wordmark for a dark theme, which the light one would not read on.
-const LOGO_WHITE: &[u8] = include_bytes!("../../../../docs/brand/artcraft-logo-white.svg");
+/// The PDFStrike geometric mark; the framework draws it through its SVG picture.
+const MARK: &[u8] = include_bytes!("../../../../assets/branding/PDFStrike-geometric.svg");
+/// The PWDS display wordmark.
+const LOGO_WHITE: &[u8] = include_bytes!("../../../../assets/branding/PWDS-logo-orange.svg");
 
 /// The address of the About window's Copy button. The framework's link row reports an activated link's
 /// address and the app acts on it; this one is no web address, so it is never opened.
@@ -21,13 +19,13 @@ const COPY_LINK: &str = "pdfcraft:copy-version-info";
 /// the tab shows the version that Copy version info copies.
 fn info(version: Option<&str>) -> AboutInfo {
     let info = AboutInfo::new(
-        "PdfCraft",
-        tl!("A clean-room, open-source PDF application written in Rust. MIT OR Apache-2.0."),
+        "PDFStrike",
+        tl!("A local PDF workbench built on the open-source PdfCraft engine (MIT OR Apache-2.0)."),
         pdfcraft_engine::build_info::version_reported(version),
     )
-    .mark(AboutImage::svg("ArtCraft", MARK))
-    .part_of(AboutImage::svg("ArtCraft", LOGO).dark(LOGO_WHITE))
-    .built_with("Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)");
+    .mark(AboutImage::svg("PDFStrike", MARK))
+    .part_of(AboutImage::svg("ProWebDevSolutions", LOGO_WHITE))
+    .built_with("Engine: PdfCraft (MIT OR Apache-2.0) · Rendering: hayro · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)");
     let copy = AboutLink::new(tl!("Copy version info").to_string(), COPY_LINK).icon(IconId::new("copy"));
     info.links(
         pdfcraft_engine::links::LINKS
