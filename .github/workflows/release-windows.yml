@@ -110,6 +110,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "pdfstrike.exe --help failed with exit code $LASTEXITCODE" }
           & (Join-Path $targetDir "pdfcraft-cli.exe") --version | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "pdfcraft-cli.exe --version failed with exit code $LASTEXITCODE" }
+          python scripts/verify_branding.py --exe (Join-Path $targetDir "pdfcraft.exe")
+          if ($LASTEXITCODE -ne 0) { throw "PDFStrike branding/icon verification failed with exit code $LASTEXITCODE" }
 
           $stageDir = "dist/stage"
           $distDir = "dist"
