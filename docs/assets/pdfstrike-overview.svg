@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="154" viewBox="0 0 960 154" role="img" aria-labelledby="title desc">
+  <title id="title">Three pillars of PDFStrike</title>
+  <desc id="desc">Keep the original PDF intact, edit pages and forms locally, and export clean PDF files.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".35">
+      <stop stop-color="#15141c"/>
+      <stop offset=".55" stop-color="#10131d"/>
+      <stop offset="1" stop-color="#0e131c"/>
+    </linearGradient>
+    <radialGradient id="crimson">
+      <stop stop-color="#dc2626" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#dc2626" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="slate">
+      <stop stop-color="#60a5fa" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="edge"><rect x="1" y="1" width="958" height="152" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#edge)">
+    <path fill="url(#base)" d="M0 0h960v154H0z"/>
+    <ellipse fill="url(#crimson)" cx="155" cy="45" rx="185" ry="110"/>
+    <ellipse fill="url(#slate)" cx="485" cy="39" rx="180" ry="119"/>
+    <ellipse fill="url(#crimson)" cx="802" cy="42" rx="155" ry="109"/>
+    <path fill="none" stroke="#fff" stroke-opacity=".17" d="M320 39v76m320-76v76"/>
+    <g fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Pillar 1: Immutable document page with bookmark ribbon -->
+      <g stroke="#f87171">
+        <path d="M138 26h30l14 14v40a5 5 0 0 1-5 5h-39a5 5 0 0 1-5-5V31a5 5 0 0 1 5-5z"/>
+        <path d="M168 26v14h14"/>
+        <path d="M146 52h24m-24 12h16"/>
+      </g>
+      <!-- Pillar 2: Edit, annotate & form fields -->
+      <g stroke="#93c5fd">
+        <rect x="448" y="29" width="64" height="50" rx="9"/>
+        <path d="M460 45h22m-22 12h14"/>
+        <path d="M490 61l13-13 6 6-13 13-7 1z"/>
+      </g>
+      <!-- Pillar 3: Safe non-overwriting PDF export -->
+      <g stroke="#f87171">
+        <path d="M774 58v16a6 6 0 0 0 6 6h40a6 6 0 0 0 6-6V58"/>
+        <path d="M800 62V28m-13 13 13-13 13 13"/>
+      </g>
+    </g>
+    <g text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="600" fill="#fffaf3">
+      <text x="160" y="122">Keep original</text>
+      <text x="480" y="122">Edit &amp; annotate</text>
+      <text x="800" y="122">Export cleanly</text>
+    </g>
+  </g>
+  <rect x="1" y="1" width="958" height="152" rx="22" stroke="#424858" stroke-width="2" fill="none"/>
+</svg>
