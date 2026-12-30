@@ -39,7 +39,7 @@ PDFStrike pairs a native Rust desktop PDF workbench (`pdfcraft.exe`) with immuta
 
 1. Download the [latest Windows x64 ZIP](https://github.com/Gerbzz/PDFStrike/releases/latest) (`PDFStrike-windows-x64.zip`) and verify its digest against `SHA256SUMS.txt` or `build-manifest.json`.
 2. Extract the archive and open **`pdfcraft.exe`** for the native desktop editor, or run **`pdfstrike.exe`** and **`pdfcraft-cli.exe`** from PowerShell.
-3. Open any standalone PDF directly, or open a `.pdfstrike` archive — `legacy_import.rs` replays its edit journal into an editable PDF tab while leaving the archive untouched on disk.
+3. Open any standalone PDF directly, or open a `.pdfstrike` archive via **File > Open**, drag-and-drop, or CLI arguments — PDFStrike replays its edit journal asynchronously off the UI thread into an editable PDF tab while leaving the archive untouched on disk.
 4. Settings, crash recovery, and logs stay isolated in `%APPDATA%\PDFStrike` and `%LOCALAPPDATA%\PDFStrike` (or in `PDFStrikeData` beside the executable when a `portable.txt` / `PDFStrike.portable` marker is present), with upstream auto-update checks disabled.
 
 ```powershell
@@ -121,6 +121,6 @@ py -3 scripts/verify_branding.py --root . --exe target\release\pdfcraft.exe
 
 ## Provenance, limits & attribution
 
-- **Project journal scope**: `.pdfstrike` project commands cover page move/delete/rotate, manual-coordinate note/highlight annotations, named text/checkbox AcroForm fields, Undo/Redo, and non-overwriting PDF export. Direct edits made inside the broader PdfCraft editor shell save to standard PDF files rather than `.pdfstrike` journals.
+- **Project journal scope**: `.pdfstrike` project commands cover page move/delete/rotate, manual-coordinate note/highlight annotations, named text/checkbox AcroForm fields, Undo/Redo, and non-overwriting PDF export. Direct edits made inside the broader PDFStrike editor shell save to standard PDF files rather than `.pdfstrike` journals.
 - **Upstream attribution & licenses**: Upstream `storytold/pdfcraft` donor crates retain their `MIT OR Apache-2.0` licensing ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), [NOTICE](NOTICE), [ATTRIBUTION.md](ATTRIBUTION.md)). See [SOURCE_SCOPE.md](SOURCE_SCOPE.md) for provenance, first-party manifest boundaries, and redaction backport notes, and [PROJECT.md](PROJECT.md) for architecture and Windows release details.
 - **PWDS brand artwork**: The company mark in this masthead is the existing [official PWDS logo](https://github.com/Gerbzz/PWDS-Website/blob/main/public/prowebdevsolutions-logo.png), with the [official orange display asset](https://prowebdevsolutions.com/images/prowebdevsolutions-logo-orange.svg) for dark backgrounds. The app icon above it is original PDFStrike artwork.

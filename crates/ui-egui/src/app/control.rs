@@ -591,7 +591,10 @@ impl PdfCraftApp {
             "enhance-scan" => self.open_enhance_scan(ctx),
             "js-console" => crate::js_dialogs::open_console(self),
             "document-js" => crate::js_dialogs::open_document_scripts(self),
-            "preferences" => self.open_preferences(),
+            "preferences" => match field {
+                Some(page) => self.open_preferences_at(page),
+                None => self.open_preferences(),
+            },
             "compare-files" => crate::compare_ui::open_compare_dialog(self, ctx),
             "action-wizard" => crate::actions_ui::open_wizard(self, ctx, None),
             "pdfa" => self.open_pdfa(),

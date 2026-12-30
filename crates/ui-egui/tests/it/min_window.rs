@@ -47,13 +47,15 @@ fn the_command_search_and_document_buttons_follow_the_window_edge() {
 }
 
 #[test]
-fn home_separates_cards_more_than_a_heading_from_its_tools() {
+fn home_separates_sections_cleanly_with_no_overlap() {
     let h = harness(egui::vec2(1280.0, 800.0));
-    let community = h.get_by_role_and_label(Role::Group, "Join the ArtCraft community").rect();
-    let recommended = h.get_by_role_and_label(Role::Group, "Recommended tools");
-    let title = recommended.get_by_role_and_label(Role::Label, "Recommended tools").rect();
-    let grid = recommended.get_by_role_and_label(Role::ListBox, "Recommended tools").rect();
-    assert!(recommended.rect().top() - community.bottom() > grid.top() - title.bottom());
+    let welcome = h.get_by_label("Welcome to PDFStrike").rect();
+    let open_btn = h.get_by_role_and_label(Role::Button, "Open file…").rect();
+    let grid = h.get_by_role_and_label(Role::ListBox, "Recommended tools").rect();
+    let pinned_heading = h.get_by_role_and_label(Role::Heading, "Pinned Tools").rect();
+    assert!(grid.top() > welcome.bottom(), "Recommended grid sits below welcome header: {grid:?} vs {welcome:?}");
+    assert!(grid.top() >= open_btn.bottom() - 1.0, "Open file button sits cleanly above grid: {open_btn:?} vs {grid:?}");
+    assert!(pinned_heading.top() > grid.bottom(), "Pinned Tools sits below Recommended grid: {pinned_heading:?} vs {grid:?}");
 }
 
 #[test]

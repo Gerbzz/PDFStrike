@@ -329,7 +329,7 @@ impl PrefsDraft {
             reopen_last_session: false,
             restore_last_view: true,
             reload_changed_files: true,
-            update_check_at_start: true,
+            update_check_at_start: false,
             show_secured_notice: true,
             show_signature_badges: true,
             recent_limit: crate::RECENT_FILES_DEFAULT,
@@ -680,7 +680,6 @@ impl PreferencesModel for Prefs<'_> {
             ("general.reopen", PrefValue::Bool(v)) => d.reopen_last_session = v,
             ("general.restore_view", PrefValue::Bool(v)) => d.restore_last_view = v,
             ("general.reload", PrefValue::Bool(v)) => d.reload_changed_files = v,
-            ("general.updates", PrefValue::Bool(v)) => d.update_check_at_start = v,
             ("general.secured_notice", PrefValue::Bool(v)) => d.show_secured_notice = v,
             ("general.signature_badges", PrefValue::Bool(v)) => d.show_signature_badges = v,
             ("general.recent", PrefValue::Int(v)) => d.recent_limit = usize::try_from(v).unwrap_or(0).min(crate::RECENT_FILES_MAX),
@@ -838,7 +837,13 @@ impl PreferencesModel for Prefs<'_> {
                 d.system_title_bar = fresh.system_title_bar;
             }
             "appearance" => {
-                *self.selection = SelectionChange::default();
+                *self.selection = SelectionChange {
+                    mode: Some(craft::theme::ModeChoice::System),
+                    theme_light: crate::strike_theme::theme_id(),
+                    theme_dark: crate::strike_theme::theme_id(),
+                    motion: Some(MotionChoice::System),
+                    ..SelectionChange::default()
+                };
                 d.show_page_edge_shadows = fresh.show_page_edge_shadows;
                 d.reading_colors = fresh.reading_colors;
                 d.custom_reading_colors = fresh.custom_reading_colors;
@@ -1032,7 +1037,7 @@ impl Prefs<'_> {
         {
             rows.push(RowSpec::new(
                 "general.reopen",
-                tl!("Reopen the files that were open when PdfCraft last closed"),
+                tl!("Reopen the files that were open when PDFStrike last closed"),
                 RowKind::Bool(d.reopen_last_session),
             ));
             rows.push(RowSpec::new(
@@ -1041,7 +1046,6 @@ impl Prefs<'_> {
                 RowKind::Bool(d.restore_last_view),
             ));
             rows.push(RowSpec::new("general.reload", tl!("Reload documents when their files change on disk"), RowKind::Bool(d.reload_changed_files)));
-            rows.push(RowSpec::new("general.updates", tl!("Check for updates when PdfCraft starts"), RowKind::Bool(d.update_check_at_start)));
         }
         rows.push(RowSpec::new("general.secured_notice", tl!("Show a notice when a document is secured"), RowKind::Bool(d.show_secured_notice)));
         // Viewer chrome only: validation and the Signatures panel are the same either way (#4221).
@@ -1117,7 +1121,7 @@ impl Prefs<'_> {
             RowSpec::new("view.zoom", tl!("Custom zoom (%)"), RowKind::int((v.zoom * 100.0).round() as i64, 8..=6400)),
             RowSpec::new("view.always", tl!("Always use my default zoom and page layout"), RowKind::Bool(d.always_default_view)),
             RowSpec::new("view.text_links", tl!("Open web and email addresses written in the page text"), RowKind::Bool(d.text_links))
-                .help(tl!("Only web (http, https) and email addresses open, and PdfCraft asks first, as for other links.")),
+                .help(tl!("Only web (http, https) and email addresses open, and PDFStrike asks first, as for other links.")),
             RowSpec::new(
                 "view.selection_footer_percent",
                 tl!("Footer excluded from text selection (% of page height)"),

@@ -21,7 +21,7 @@ use egui::{Align, Color32, CornerRadius, FontId, Pos2, Rect, pos2, vec2};
 use pdfcraft_engine::{Document, FormField, FormFieldKind, FormWidget, field_flags, form_appearance};
 use pdfcraft_render::DocInfo;
 
-use super::{FIELD_FILL, FOCUS_BLUE, Focus, TextFrame, commit, editable_combo, field_screen_font, focused_field, list_pick_edit, widget_rect};
+use super::{FIELD_FILL, FOCUS_ACCENT, Focus, TextFrame, commit, editable_combo, field_screen_font, focused_field, list_pick_edit, widget_rect};
 use crate::canvas::{PageGeometry, PageSession};
 use crate::tools::caret_rows;
 
@@ -404,7 +404,7 @@ pub(crate) fn show(
         let painter = ui.painter_at(rect.intersect(body.rect));
         painter.rect_filled(rect, CornerRadius::ZERO, FIELD_FILL);
         // The field being typed in carries a blue border, as production draws it.
-        painter.rect_stroke(rect, CornerRadius::ZERO, egui::Stroke::new(1.5, FOCUS_BLUE), egui::StrokeKind::Inside);
+        painter.rect_stroke(rect, CornerRadius::ZERO, egui::Stroke::new(1.5, FOCUS_ACCENT), egui::StrokeKind::Inside);
         host.with(|laid, _| laid.paint(&painter));
         let multiline = f.kind == FormFieldKind::Text && f.has(field_flags::MULTILINE);
         let editor = TextEditor::new(f.name.clone(), &mut host, Bind::bound(selection))

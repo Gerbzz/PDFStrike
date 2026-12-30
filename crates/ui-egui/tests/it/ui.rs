@@ -200,7 +200,7 @@ fn floating_quick_toolbar_refits_when_its_orientation_changes() {
 #[test]
 fn home_shows_welcome_and_tools() {
     let h = harness(|_| {});
-    h.get_by_label_contains("Welcome to PdfCraft");
+    h.get_by_label_contains("Welcome to PDFStrike");
     assert!(h.query_all_by_label("Organize pages").count() >= 2, "tool list + home card");
     // Home has no Open button of its own; the Documents strip's stays, inside the strip.
     let strip = h.get_by_label("Documents").rect();
@@ -487,7 +487,7 @@ fn home_removes_one_recent_file_or_clears_them_all() {
     // The menu delivers its action after closing; the next frame draws the empty list.
     h.run_steps(3);
     assert!(h.state().recent.is_empty(), "Clear empties the list");
-    h.get_by_label_contains("Files you open in PdfCraft appear here");
+    h.get_by_label_contains("Files you open in PDFStrike appear here");
     assert!(h.query_by_label("Clear Recent Files").is_none(), "and goes away with nothing left to clear");
 }
 
@@ -679,29 +679,23 @@ fn every_catalog_tool_is_listed_after_view_more() {
 /// The expanded sidebar fits the provider badge alongside the longest tool names, including
 /// the pin affordance revealed on hover. Check the painted bounds as well as the accessible text.
 #[test]
-fn expanded_sidebar_fits_tool_names_and_the_optional_badge() {
+fn expanded_sidebar_fits_tool_names_cleanly() {
     let mut h = harness(|_| {});
     h.set_size(egui::vec2(1400.0, 1400.0));
     h.run_steps(3);
     h.get_by_label("View more").click();
     h.run_steps(4);
-    tool_row(&h, "AI assistant").hover();
-    h.run_steps(3);
-    let ai = tool_row(&h, "AI assistant").rect();
     let text = painted_text(&h);
     for label in [
         "Use print production",
         "Use guided actions",
         "Prepare for accessibility",
         "Apply PDF standards",
-        "Add search index",
-        "AI assistant",
-        "Optional",
+        "Use JavaScript",
     ] {
-        let row = if label == "Optional" { ai } else { tool_row(&h, label).rect() };
+        let row = tool_row(&h, label).rect();
         assert!(text.iter().any(|(words, elided, rect)| words == label && !elided && row.contains_rect(*rect)), "{label} fits inside its row");
     }
-    h.get_by_label("Optional");
 }
 
 #[test]
@@ -830,7 +824,7 @@ fn another_tab_coming_forward_puts_the_expanded_all_tools_away() {
     h.set_option("home", "").unwrap();
     h.run_steps(3);
     assert!(!h.state().all_tools_full);
-    h.get_by_label_contains("Welcome to PdfCraft");
+    h.get_by_label_contains("Welcome to PDFStrike");
     // Another document's tab.
     let mut h = harness(|app| {
         app.open_bytes(&egui::Context::default(), "one.pdf", None, FIXTURE.to_vec()).expect("fixture opens");
@@ -850,7 +844,7 @@ fn going_home_with_no_document_puts_the_expanded_all_tools_away() {
     h.set_option("home", "").unwrap();
     h.run_steps(3);
     assert!(!h.state().all_tools_full);
-    h.get_by_label_contains("Welcome to PdfCraft");
+    h.get_by_label_contains("Welcome to PDFStrike");
 }
 
 #[test]
@@ -1478,8 +1472,8 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
         }
     });
     let open = h.get_by_label("Open").rect();
-    let discord = h.get_by_label("Discord").rect();
-    assert!(open.right() <= discord.left(), "Open {open:?} must not run under Discord {discord:?}");
+    let trailing = h.get_by_label("Keyboard shortcuts").rect();
+    assert!(open.right() <= trailing.left(), "Open {open:?} must not run under trailing title buttons {trailing:?}");
     let mut previous_right = f32::MIN;
     for i in 0..5 {
         let tab = h.get_by_role_and_label(egui::accesskit::Role::Tab, &name(i)).rect();
@@ -1487,22 +1481,22 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
         assert!(tab.right() <= open.left() + 0.5, "every tab fits before Open: {i} at {tab:?}, Open at {open:?}");
         previous_right = tab.right();
     }
-    // Seven and twenty tabs: Open stays in sight left of Discord.
+    // Seven and twenty tabs: Open stays in sight left of trailing title buttons.
     for i in 5..7 {
         let ctx_h = h.ctx.clone();
         h.state_mut().open_bytes(&ctx_h, &name(i), None, FIXTURE.to_vec()).unwrap();
     }
     h.run_steps(6);
-    let (open, discord) = (h.get_by_label("Open").rect(), h.get_by_label("Discord").rect());
-    assert!(open.right() <= discord.left(), "Open {open:?} stays left of Discord {discord:?} with seven tabs");
+    let (open, trailing) = (h.get_by_label("Open").rect(), h.get_by_label("Keyboard shortcuts").rect());
+    assert!(open.right() <= trailing.left(), "Open {open:?} stays left of trailing title buttons {trailing:?} with seven tabs");
     for i in 0..13 {
         let ctx_h = h.ctx.clone();
         h.state_mut().open_bytes(&ctx_h, &format!("more-{i:02}.pdf"), None, FIXTURE.to_vec()).unwrap();
     }
     h.run_steps(4);
     let open = h.get_by_label("Open").rect();
-    let discord = h.get_by_label("Discord").rect();
-    assert!(open.left() > 0.0 && open.right() <= discord.left(), "Open {open:?} stays in sight left of Discord {discord:?}");
+    let trailing = h.get_by_label("Keyboard shortcuts").rect();
+    assert!(open.left() > 0.0 && open.right() <= trailing.left(), "Open {open:?} stays in sight left of trailing title buttons {trailing:?}");
 }
 
 #[test]
@@ -2389,11 +2383,11 @@ fn three_tab_harness() -> Harness<'static, PdfCraftApp> {
     })
 }
 
-/// PdfCraft's theme colours in `mode`, as the app resolves them (its `[apps.pdfcraft]` pins, standard contrast,
-/// the comfortable density `root_env` installs).
+/// PDFStrike's theme colours in `mode`, as the app resolves them (PDFStrike's Spotify Dark + Strike Orange
+/// library theme, standard contrast, and the comfortable density `root_env` installs).
 fn resolved_colors(mode: craft::theme::Mode) -> craft::theme::ColorTokens {
-    let theme = craft::theme::builtins().iter().find(|theme| theme.id.as_str() == "craft.graphite").expect("PdfCraft's theme");
-    let app = craft::theme::AppId::parse("pdfcraft").expect("PdfCraft's app id");
+    let theme = pdfcraft_ui_egui::strike_theme::theme_def().expect("PDFStrike theme");
+    let app = craft::theme::AppId::parse("pdfcraft").expect("app id");
     let appearance = craft::theme::Appearance {
         mode,
         contrast: craft::theme::Contrast::Standard,
@@ -2401,7 +2395,7 @@ fn resolved_colors(mode: craft::theme::Mode) -> craft::theme::ColorTokens {
         text_size: Default::default(),
         reduced_motion: false,
     };
-    craft::theme::resolve(theme, appearance, Some(&app)).tokens.color
+    craft::theme::resolve(&theme, appearance, Some(&app)).tokens.color
 }
 
 fn color32(rgba: craft::theme::Rgba) -> egui::Color32 {
@@ -2503,7 +2497,7 @@ fn closing_the_last_active_tab_selects_the_previous_one_then_home() {
         assert!(app.session.get(ids[removed]).is_none());
     }
     assert_eq!(h.state().active, None);
-    h.get_by_label_contains("Welcome to PdfCraft");
+    h.get_by_label_contains("Welcome to PDFStrike");
 }
 
 #[test]
@@ -3314,7 +3308,7 @@ fn unused_document_tab_space_moves_and_zooms_the_window(os: craft::window::polic
     });
     h.run_steps(6);
     if os == policy::Os::Windows {
-        for label in ["Home", "Open", "Discord", "Minimize", "Maximize", "Close"] {
+        for label in ["Home", "Open", "Keyboard shortcuts", "Minimize", "Maximize", "Close"] {
             let title = h.get_by_role_and_label(egui::accesskit::Role::Group, "Title Bar");
             let button = title.get_by_role_and_label(egui::accesskit::Role::Button, label).rect();
             h.hover_at(button.center());

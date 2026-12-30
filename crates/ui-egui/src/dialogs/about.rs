@@ -20,12 +20,12 @@ const COPY_LINK: &str = "pdfcraft:copy-version-info";
 fn info(version: Option<&str>) -> AboutInfo {
     let info = AboutInfo::new(
         "PDFStrike",
-        tl!("A local PDF workbench built on the open-source PdfCraft engine (MIT OR Apache-2.0)."),
+        tl!("A local-first PDF workbench by PWDS (MIT OR Apache-2.0)."),
         pdfcraft_engine::build_info::version_reported(version),
     )
     .mark(AboutImage::svg("PDFStrike", MARK))
     .part_of(AboutImage::svg("ProWebDevSolutions", LOGO_WHITE))
-    .built_with("Engine: PdfCraft (MIT OR Apache-2.0) · Rendering: hayro · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)");
+    .built_with("Engine: open-source Rust PDF engine (MIT OR Apache-2.0) · Rendering: hayro · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)");
     let copy = AboutLink::new(tl!("Copy version info").to_string(), COPY_LINK).icon(IconId::new("copy"));
     info.links(
         pdfcraft_engine::links::LINKS

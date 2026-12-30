@@ -216,7 +216,7 @@ pub(crate) fn panel(
         Notice::new(
             Tone::Warn,
             crate::i18n::fmt(
-                tl!("This document has more than {n} tags, the most PdfCraft reads. Later tags are not listed."),
+                tl!("This document has more than {n} tags, the most PDFStrike reads. Later tags are not listed."),
                 &[("n", &MAX_STRUCTURE_ELEMENTS.to_string())],
             ),
         )
@@ -417,7 +417,7 @@ trailer << /Root 1 0 R >>
 
     /// The live notices that say a list stops at the structure-walk limit.
     pub(crate) fn limit_notices(h: &Harness<'static, PdfCraftApp>) -> usize {
-        h.query_all_by_label_contains("the most PdfCraft reads").filter(|n| n.accesskit_node().role() == Role::Status).count()
+        h.query_all_by_label_contains("the most PDFStrike reads").filter(|n| n.accesskit_node().role() == Role::Status).count()
     }
 
     #[test]

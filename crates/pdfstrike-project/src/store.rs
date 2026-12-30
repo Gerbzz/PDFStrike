@@ -93,7 +93,19 @@ pub(crate) fn open(path: &Path) -> Result<Project, String> {
     if size > (MAX_PDF_BYTES + MAX_MANIFEST_BYTES + 1024 * 1024) as u64 {
         return Err("project archive is too large".into());
     }
-    let mut zip = ZipArchive::new(File::open(path).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let file = File::open(path).map_err(|e| e.to_string())?;
+    open_zip(file)
+}
+
+pub(crate) fn open_bytes(bytes: &[u8]) -> Result<Project, String> {
+    if bytes.len() as u64 > (MAX_PDF_BYTES + MAX_MANIFEST_BYTES + 1024 * 1024) as u64 {
+        return Err("project archive is too large".into());
+    }
+    open_zip(std::io::Cursor::new(bytes))
+}
+
+fn open_zip<R: Read + std::io::Seek>(reader: R) -> Result<Project, String> {
+    let mut zip = ZipArchive::new(reader).map_err(|e| e.to_string())?;
     if zip.len() != 2 {
         return Err("project archive must contain only manifest.json and source.pdf".into());
     }

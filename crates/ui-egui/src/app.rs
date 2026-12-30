@@ -339,7 +339,9 @@ impl PdfCraftApp {
             hotbar: Default::default(),
             // A fresh install follows the desktop's appearance (#1248); saved settings override.
             theme_preference: craft::theme::ModeChoice::System,
-            suite: craft::theme_store::SuiteClient::memory(),
+            theme_light: crate::strike_theme::theme_id(),
+            theme_dark: crate::strike_theme::theme_id(),
+            suite: crate::strike_theme::default_suite(),
             reading_colors: Default::default(),
             custom_reading_colors: None,
             show_page_edge_shadows: true,
@@ -645,8 +647,24 @@ impl PdfCraftApp {
             .scale(Scale::new(crate::ui_scale::zoom(self.ui_scale, system, native)))
             // Wheel notches scale through the canvas's wheel line; touchpad points through this gain (#1904).
             .wheel_speed(WheelSpeed::new(1.0, self.scroll_speed.touchpad_gain()));
-        if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
-            root.set_theme(theme);
+        let active_mode = root.resolved(ctx).mode;
+        let chosen = match active_mode {
+            craft::theme::Mode::Dark => self.theme_dark.as_ref(),
+            craft::theme::Mode::Light => self.theme_light.as_ref(),
+        };
+        let use_default_strike = chosen.is_none_or(|id| id.as_str() == crate::strike_theme::THEME_ID);
+        if use_default_strike {
+            if let Some(def) = crate::strike_theme::theme_def() {
+                root = root.library_theme(def);
+            }
+        } else if let Some(id) = chosen {
+            if id.is_builtin() {
+                root.set_theme(id.clone());
+            } else if let Some(def) = self.suite.preview(id) {
+                root = root.library_theme(Arc::new(def));
+            } else if let Some(def) = crate::strike_theme::theme_def() {
+                root = root.library_theme(def);
+            }
         }
         root.sizes = Arc::clone(sizes);
         // Windows caption buttons and the free title band keep the normal arrow while remaining draggable.

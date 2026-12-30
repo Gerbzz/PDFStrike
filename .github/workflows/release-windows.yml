@@ -110,6 +110,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "pdfstrike.exe --help failed with exit code $LASTEXITCODE" }
           & (Join-Path $targetDir "pdfcraft-cli.exe") --version | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "pdfcraft-cli.exe --version failed with exit code $LASTEXITCODE" }
+          cargo test --locked -p pdfcraft-engine --lib catalog::tests
+          if ($LASTEXITCODE -ne 0) { throw "pdfcraft-engine catalog tests failed with exit code $LASTEXITCODE" }
+          cargo test --locked -p pdfcraft-ui-egui --lib strike_theme::tests
+          if ($LASTEXITCODE -ne 0) { throw "pdfcraft-ui-egui theme tests failed with exit code $LASTEXITCODE" }
+          cargo test --locked -p pdfcraft-ui-egui --test it -- impeccable_e2e_smoke:: links:: min_window:: updates:: theme::
+          if ($LASTEXITCODE -ne 0) { throw "pdfcraft-ui-egui E2E smoke tests failed with exit code $LASTEXITCODE" }
           python scripts/verify_branding.py --exe (Join-Path $targetDir "pdfcraft.exe")
           if ($LASTEXITCODE -ne 0) { throw "PDFStrike branding/icon verification failed with exit code $LASTEXITCODE" }
 

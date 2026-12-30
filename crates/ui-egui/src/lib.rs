@@ -115,6 +115,7 @@ mod platform;
 #[cfg(not(target_arch = "wasm32"))]
 mod script_dialog;
 mod state;
+pub mod strike_theme;
 mod tools;
 mod workflows;
 
@@ -374,8 +375,12 @@ pub struct PdfCraftApp {
     pub(crate) hotbar: hotbar::Hotbar,
     /// Preferences ▸ Appearance: light, dark, or as the system says.
     pub theme_preference: craft::theme::ModeChoice,
-    /// The suite the Appearance page reads its themes from: an in-memory one, as PdfCraft keeps
-    /// its own appearance in its settings rather than in the suite's shared selection.
+    /// Preferences ▸ Appearance: chosen Light Theme id (defaults to PDFStrike).
+    pub(crate) theme_light: Option<craft::theme::ThemeId>,
+    /// Preferences ▸ Appearance: chosen Dark Theme id (defaults to PDFStrike).
+    pub(crate) theme_dark: Option<craft::theme::ThemeId>,
+    /// The suite the Appearance page reads its themes from: an in-memory one pre-seeded with
+    /// PDFStrike's Spotify Dark + Strike Orange theme.
     pub(crate) suite: craft::theme_store::SuiteClient,
     /// The reading-colours preference (Preferences ▸ Reading colours): applied to every open
     /// document, and documents open with it (Acrobat's Replace Document Colors).

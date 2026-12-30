@@ -6964,6 +6964,7 @@ dependencies = [
  "pdfcraft-render",
  "pdfcraft-testkit",
  "pdfcraft-xfa",
+ "pdfstrike-project",
  "plist",
  "proptest",
  "rfd",

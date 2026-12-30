@@ -36,8 +36,8 @@ use choice_list::choice_list;
 const PAPER: Color32 = Color32::WHITE;
 /// Background of the in-place text field editor, the same in every theme (as production).
 const FIELD_FILL: Color32 = Color32::from_rgb(0xFF, 0xFF, 0xF4);
-/// Border of the field being edited.
-const FOCUS_BLUE: Color32 = Color32::from_rgb(0x14, 0x73, 0xE6);
+/// Border of the field being edited (PWDS Strike Orange pressed tone for crisp contrast on PDF paper).
+const FOCUS_ACCENT: Color32 = Color32::from_rgb(0xEA, 0x58, 0x0C);
 
 /// The field being edited.
 #[derive(Clone, Debug, PartialEq)]

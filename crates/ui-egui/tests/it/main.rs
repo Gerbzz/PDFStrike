@@ -56,6 +56,7 @@ mod form_reminder;
 mod forms;
 mod identity;
 mod image_opacity;
+mod impeccable_e2e_smoke;
 mod javascript;
 mod layer_actions;
 mod legacy_settings;

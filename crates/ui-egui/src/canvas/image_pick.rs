@@ -500,7 +500,7 @@ mod tests {
     #[test]
     fn file_names_are_safe() {
         assert_eq!(safe_name("a/b:c"), "a_b_c");
-        assert_eq!(safe_name("  ..  "), "PdfCraft");
+        assert_eq!(safe_name("  ..  "), "PDFStrike");
         assert_eq!(safe_name("Relazione 2026"), "Relazione 2026");
     }
 

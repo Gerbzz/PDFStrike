@@ -841,7 +841,7 @@ fn windows_store_identity_does_not_ask_for_a_file_password() {
     h.run_steps(3);
     h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Sign as \"Store signer\"");
     assert_eq!(h.query_all_by_label("Digital ID password").count(), 0);
-    h.get_by_label("The key is in the Windows certificate store, which may ask to allow PdfCraft to use it.");
+    h.get_by_label("The key is in the Windows certificate store, which may ask to allow PDFStrike to use it.");
     support::outside_menus(&h, "Sign").click();
     h.run_steps(3);
     assert!(h.state().sign_draft.is_some());
@@ -1043,8 +1043,22 @@ fn the_validation_marks_over_signatures_can_be_turned_off() {
             })
             .count()
     };
-    // The status mark is the Valid icon, tinted green and drawn inside the widget's box.
-    let green = egui::Color32::from_rgb(0x00, 0x6E, 0x5C);
+    // The status mark is the Valid icon, tinted with the active theme's Good status tone inside the widget's box.
+    let theme = pdfcraft_ui_egui::strike_theme::theme_def().expect("PDFStrike theme");
+    let resolved = craft::theme::resolve(
+        &theme,
+        craft::theme::Appearance {
+            mode: craft::theme::Mode::Light,
+            contrast: craft::theme::Contrast::Standard,
+            size: craft::theme::Size::Comfortable,
+            text_size: Default::default(),
+            reduced_motion: false,
+        },
+        None,
+    );
+    let good = &resolved.tokens.color.status.good;
+    let to_c32 = |c: craft::theme::Rgba| egui::Color32::from_rgba_unmultiplied(c.0[0], c.0[1], c.0[2], c.0[3]);
+    let greens = [to_c32(good.fg), to_c32(good.solid), to_c32(good.on_neutral)];
     let marks = |h: &Harness<'static, PdfCraftApp>| {
         let (a, b) = (at(h, widget[0] as f32, widget[3] as f32), at(h, widget[2] as f32, widget[1] as f32));
         let boxed = egui::Rect::from_two_pos(a, b).expand(1.0);
@@ -1053,8 +1067,8 @@ fn the_validation_marks_over_signatures_can_be_turned_off() {
             .iter()
             .filter(|c| boxed.contains_rect(c.shape.visual_bounding_rect()))
             .filter(|c| match &c.shape {
-                egui::Shape::Mesh(m) => m.vertices.iter().any(|v| v.color == green),
-                egui::Shape::Rect(r) => r.fill == green,
+                egui::Shape::Mesh(m) => m.vertices.iter().any(|v| greens.contains(&v.color)),
+                egui::Shape::Rect(r) => greens.contains(&r.fill),
                 _ => false,
             })
             .count()

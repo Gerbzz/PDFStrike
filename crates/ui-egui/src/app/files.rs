@@ -124,6 +124,14 @@ impl PdfCraftApp {
         // Files opened before the first frame (the ones named at startup) are drawn once, in the
         // interface language, rather than in English and again when the frame applies it.
         self.apply_status_captions(i18n::Lang::from_pref(&self.language));
+        #[cfg(not(target_arch = "wasm32"))]
+        if name.to_ascii_lowercase().ends_with(".pdfstrike") {
+            let exported = pdfstrike_project::Project::open_project_bytes(&bytes).and_then(|project| project.export_pdf())?;
+            // Keep `path = None` so saving creates a clean PDF rather than overwriting the archive.
+            self.try_open(ctx, name, None, std::sync::Arc::new(exported), None, activate)?;
+            self.notify_fmt("Imported project {name} as an editable PDF (original archive unchanged).", &[("name", name)]);
+            return Ok(());
+        }
         // Images and text files become new, unsaved PDFs (Create a PDF).
         let active = self.active;
         if let Some(r) = self.open_converted(name, &bytes) {
@@ -285,6 +293,27 @@ impl PdfCraftApp {
                     }
                 }
                 Err(error) => self.notify_fmt("Couldn't open {name}: {e}", &[("name", &pending.name), ("e", &error)]),
+            },
+            open_worker::ResultKind::LegacyProject(imported) => match imported {
+                Ok(bytes) => {
+                    // Open with `path = None` so saving writes a new PDF and leaves the `.pdfstrike` archive immutable.
+                    match self.try_open(ctx, &pending.name, None, bytes, None, pending.activate) {
+                        Ok(()) => {
+                            if let Some(idx) = self.active {
+                                self.attach_tab_to_target_group(idx, pending.target_group);
+                            }
+                            self.notify_fmt(
+                                "Imported project {name} as an editable PDF (original archive unchanged).",
+                                &[("name", &pending.name)],
+                            );
+                            if let Some(command) = pending.then {
+                                self.execute(ctx, command);
+                            }
+                        }
+                        Err(error) => self.notify_fmt("Couldn't open {name}: {e}", &[("name", &pending.name), ("e", &error)]),
+                    }
+                }
+                Err(error) => self.notify_fmt("Couldn't import project {name}: {e}", &[("name", &pending.name), ("e", &error)]),
             },
             open_worker::ResultKind::Prepared { bytes, result, named } => match *result {
                 Ok(prepared) => match self.finish_open(ctx, &pending.name, pending.path.clone(), bytes.len(), prepared, pending.activate) {
@@ -1163,7 +1192,11 @@ impl PdfCraftApp {
     /// No "All files" in the browser or on macOS, whose panel merges every type into one list
     /// rather than offering a choice.
     pub(crate) fn open_filters() -> Vec<FileFilter> {
-        let mut filters = vec![FileFilter::new("PDF", &["pdf"]), FileFilter::new(tl!("Images").to_string(), &pdfcraft_engine::IMAGE_EXTENSIONS)];
+        let mut filters = vec![
+            FileFilter::new("PDF", &["pdf", "pdfstrike"]),
+            FileFilter::new(tl!("PDFStrike projects").to_string(), &["pdfstrike"]),
+            FileFilter::new(tl!("Images").to_string(), &pdfcraft_engine::IMAGE_EXTENSIONS),
+        ];
         #[cfg(not(target_arch = "wasm32"))]
         filters.push(FileFilter::new(tl!("Office documents").to_string(), pdfcraft_engine::OFFICE_EXTENSIONS));
         filters.push(FileFilter::new(tl!("Text").to_string(), &pdfcraft_engine::TEXT_EXTENSIONS));

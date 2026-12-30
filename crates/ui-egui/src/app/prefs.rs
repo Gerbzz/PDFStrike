@@ -85,12 +85,14 @@ impl PdfCraftApp {
         self.animation_effects = motion;
     }
 
-    /// The suite as Preferences ▸ Appearance shows it: the app's own mode and motion over the
-    /// in-memory suite's themes.
+    /// The suite as Preferences ▸ Appearance shows it: the app's own mode, themes and motion over
+    /// the in-memory suite's themes.
     pub(crate) fn suite_view(&self) -> craft::theme_store::SuiteView {
         let mut view = self.suite.view();
         view.shown.mode = Some(self.theme_preference);
         view.shown.motion = Some(self.animation_effects);
+        view.shown.theme_light = self.theme_light.clone().or_else(crate::strike_theme::theme_id);
+        view.shown.theme_dark = self.theme_dark.clone().or_else(crate::strike_theme::theme_id);
         view
     }
 
@@ -101,6 +103,12 @@ impl PdfCraftApp {
         }
         if let Some(motion) = change.motion {
             self.set_motion(motion);
+        }
+        if let Some(theme) = change.theme_light {
+            self.theme_light = Some(theme);
+        }
+        if let Some(theme) = change.theme_dark {
+            self.theme_dark = Some(theme);
         }
     }
 
@@ -156,6 +164,8 @@ impl PdfCraftApp {
             pinned_folders_collapsed: json_text(&self.pinned.collapsed),
             pinned_tools: Some(self.pinned_tools.clone()),
             theme: Some(self.theme_preference),
+            theme_light: self.theme_light.as_ref().map(|id| id.as_str().to_owned()),
+            theme_dark: self.theme_dark.as_ref().map(|id| id.as_str().to_owned()),
             scroll_speed: Some(self.scroll_speed),
             invert_middle_drag: Some(self.invert_middle_drag),
             animation_effects: Some(self.animation_effects),
@@ -399,6 +409,16 @@ impl PdfCraftApp {
         }
         if let Some(preference) = s.theme {
             self.set_theme_preference(preference);
+        }
+        if let Some(id) = s.theme_light.as_deref().and_then(|raw| craft::theme::ThemeId::parse(raw).ok())
+            && (id.is_builtin() || self.suite.in_library(&id))
+        {
+            self.theme_light = Some(id);
+        }
+        if let Some(id) = s.theme_dark.as_deref().and_then(|raw| craft::theme::ThemeId::parse(raw).ok())
+            && (id.is_builtin() || self.suite.in_library(&id))
+        {
+            self.theme_dark = Some(id);
         }
         if let Some(speed) = s.scroll_speed {
             self.scroll_speed = speed;

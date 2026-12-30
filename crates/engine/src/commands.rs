@@ -485,7 +485,6 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("help.app_page", "PDFStrike Project Page", HELP, None, Nothing, "globe"),
     c("help.github", "PDFStrike on GitHub", HELP, None, Nothing, "code-xml"),
     c("help.website", "PWDS Website", HELP, None, Nothing, "open"),
-    c("help.check_updates", "Check for updates…", HELP, None, Nothing, "cloud"),
     c("help.about", "About PDFStrike", HELP, None, Nothing, "info"),
 ];
 

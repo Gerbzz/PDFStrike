@@ -51,6 +51,7 @@ mod compositor_gpu;
 #[cfg(target_os = "windows")]
 mod desktop_monitors;
 mod launch_profile;
+#[allow(dead_code)]
 mod legacy_import;
 mod nightly_session;
 mod process_identity;
@@ -838,24 +839,23 @@ fn app_creator<'a>(
         }
         startup_stage(startup_time, "restoring session and opening requested documents");
         let defer_layout = two_paged && !files.is_empty() && !create_images;
-        let project_file = files.iter().find(|f| f.to_ascii_lowercase().ends_with(".pdfstrike")).map(std::path::PathBuf::from);
-        let doc_files: Vec<String> = files.iter().filter(|f| !f.to_ascii_lowercase().ends_with(".pdfstrike")).cloned().collect();
         if create_images {
             // As for an image that can't be read: the import stops, rather than making a PDF
             // without the image.
             if !skipped.is_empty() {
                 app.notify_fmt("Couldn't read {name}: {e}", &[("name", &skipped.join(", ")), ("e", "the name is not UTF-8")]);
-            } else if let Err(e) = app.begin_image_import_paths(&cc.egui_ctx, &doc_files) {
+            } else if let Err(e) = app.begin_image_import_paths(&cc.egui_ctx, &files) {
                 app.notify(e);
             }
         } else if combine {
             app.reopen_last_files(&[]);
-            app.combine_paths(&cc.egui_ctx, &doc_files);
+            app.combine_paths(&cc.egui_ctx, &files);
         } else {
             // With the preference on, last session's files come back first; files named on
-            // the command line open after them, in front (#442).
-            app.reopen_last_files(&doc_files);
-            startup::open_files(&mut app, &doc_files, two_paged);
+            // the command line (including multiple `.pdfstrike` archives) open off the UI thread
+            // through `open_worker`, in front (#442).
+            app.reopen_last_files(&files);
+            startup::open_files(&mut app, &files, two_paged);
         }
         // Upstream update failure notices are disabled in PDFStrike local builds.
         for (k, v) in options {
@@ -869,9 +869,6 @@ fn app_creator<'a>(
         }
         startup_stage(startup_time, "entering UI event loop");
         app.startup_time = Some(startup_time);
-        if let Some(path) = project_file {
-            legacy_import::open_legacy_project(&mut app, &cc.egui_ctx, &path);
-        }
         Ok(Box::new(app))
     })
 }

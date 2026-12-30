@@ -117,7 +117,7 @@ impl PdfCraftApp {
         let left = issues.len();
         self.notify(if left == 0 {
             crate::i18n::fmt(
-                tl!("PdfCraft's checks now find no problems for {level}. This is not a validator result. Save to keep the changes."),
+                tl!("PDFStrike's checks now find no problems for {level}. This is not a validator result. Save to keep the changes."),
                 &[("level", level.label())],
             )
         } else if left == 1 {
@@ -191,7 +191,7 @@ impl StackDialog for PdfaDialog {
                     }
                     Some(Ok(v)) if v.is_empty() => {
                         Text::new(crate::i18n::fmt(
-                            tl!("PdfCraft's checks found no problems for {level}. This is not a validator result."),
+                            tl!("PDFStrike's checks found no problems for {level}. This is not a validator result."),
                             &[("level", f.level.label())],
                         ))
                         .show(ui);

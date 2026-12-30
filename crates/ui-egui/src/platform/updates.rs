@@ -22,9 +22,9 @@ impl PdfCraftApp {
         self.startup_check = on;
     }
 
-    /// Help ▸ Check for updates: disabled in PDFStrike local builds.
+    /// Opens the PDFStrike releases page (in-app background update polling is disabled).
     pub fn check_for_updates(&mut self) {
-        self.notify("PDFStrike has no configured update service.");
+        self.open_url(RELEASES_PAGE);
     }
 
     /// Update checks are disabled in PDFStrike local builds.

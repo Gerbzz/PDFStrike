@@ -21,6 +21,8 @@ pub(crate) enum ResultKind {
     Conversion(Arc<Vec<u8>>),
     /// An Office document LibreOffice converted here, off the frame thread, or why it couldn't.
     Converted(Result<Arc<Vec<u8>>, String>),
+    /// A `.pdfstrike` project archive replayed off the frame thread into editable PDF bytes.
+    LegacyProject(Result<Arc<Vec<u8>>, String>),
     Prepared {
         bytes: Arc<Vec<u8>>,
         result: Box<Result<PreparedDocument, OpenError>>,
@@ -67,6 +69,18 @@ pub(crate) fn read_recovery_copy(path: &std::path::Path) -> std::io::Result<Vec<
 }
 
 fn prepare(job: Job, cancel: &Cancel) -> ResultKind {
+    if job.name.to_ascii_lowercase().ends_with(".pdfstrike") {
+        let imported = match &job.input {
+            Input::Path(path) => pdfstrike_project::Project::open_project(path).and_then(|project| project.export_pdf()),
+            Input::Bytes(bytes) => pdfstrike_project::Project::open_project_bytes(bytes).and_then(|project| project.export_pdf()),
+            Input::RemotePath(_) => Err("remote links cannot target .pdfstrike archives".into()),
+            Input::Recovery(path) => pdfstrike_project::Project::open_project(path).and_then(|project| project.export_pdf()),
+        };
+        if cancel.is_cancelled() {
+            return ResultKind::Failed("the open was cancelled".into());
+        }
+        return ResultKind::LegacyProject(imported.map(Arc::new));
+    }
     let bytes = match &job.input {
         Input::Path(path) => match std::fs::read(path) {
             Ok(bytes) => Arc::new(bytes),

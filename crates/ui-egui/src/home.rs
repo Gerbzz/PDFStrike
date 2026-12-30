@@ -10,15 +10,15 @@ use craft::theme::TypeRole;
 use craft::theme::variant::{Tone, Variant};
 use craft::ui::buttons::Button;
 use craft::ui::contract::Gap;
-use craft::ui::contract::{ActivateOn, CollectionEvent, Pad, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
+use craft::ui::contract::{ActivateOn, CollectionEvent, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
 use craft::ui::display::{PictureSize, Shade, Text};
-use craft::ui::layout_components::{Row, Stack};
+use craft::ui::layout_components::Row;
 use craft::ui::list::ThumbSize;
 use craft::ui::notices::Notice;
 use craft::ui::runtime::env::Env;
 use craft::ui::sections::{HeaderStrength, Section};
 use craft::ui::shell::{RecentFile, StartAction, StartPlace, StartScreen};
-use craft::ui::style::{DataColor, SurfaceKind};
+use craft::ui::style::DataColor;
 use craft::ui::tile_grid::{CaptionPlace, GridZoom, Tile, TileGrid, TilePartEvent};
 use pdfcraft_engine::catalog::{self, ToolGroup};
 
@@ -31,12 +31,11 @@ const RECOMMENDED: [&str; 5] = ["organize", "comment", "form", "edit", "protect"
 /// What a section of the page asked for; the page runs it once the screen has been shown.
 enum Asked {
     Select(&'static str),
-    Open,
     Unpin(&'static str),
     PinTools,
 }
 
-/// Recommended actions use the compact cards, followed by the file picker.
+/// Recommended actions use balanced compact cards; Open file lives in the section header.
 fn recommended_grid(ui: &mut egui::Ui, groups: &[&'static ToolGroup], asked: &RefCell<Vec<Asked>>) {
     let out = TileGrid::<usize>::new(tl!("Recommended tools").to_string())
         .activate(ActivateOn::Click)
@@ -45,22 +44,20 @@ fn recommended_grid(ui: &mut egui::Ui, groups: &[&'static ToolGroup], asked: &Re
         .caption(CaptionPlace::None)
         .aspect(2.0)
         .zoom(GridZoom::Fixed(1.05))
-        .show_items(ui, &Tools(groups.len() + 1), &mut |key, _| {
+        .show_items(ui, &Tools(groups.len()), &mut |key, _| {
             if let Some(g) = groups.get(*key) {
                 let description =
                     g.sections.first().map(|s| s.items.iter().take(3).map(|i| tl!(i.label)).collect::<Vec<_>>().join(" · ")).unwrap_or_default();
                 tool_tile(g, false).accessible_name(tl!(g.label).to_string()).detail(description).summary_action(tl!("Use now").to_string())
             } else {
-                Tile::new(tl!("Open file").to_string()).icon(IconId::new("folder_open")).summary_action("")
+                Tile::new(String::new())
             }
         });
     for event in out.response.events {
-        if let CollectionEvent::Activate(key) = event {
-            if let Some(g) = groups.get(key) {
-                asked.borrow_mut().push(Asked::Select(g.id));
-            } else if key == groups.len() {
-                asked.borrow_mut().push(Asked::Open);
-            }
+        if let CollectionEvent::Activate(key) = event
+            && let Some(g) = groups.get(key)
+        {
+            asked.borrow_mut().push(Asked::Select(g.id));
         }
     }
 }
@@ -173,10 +170,20 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         });
     screen = screen
         .section(StartPlace::BeforeRecent, |ui, _| {
-            Stack::new().label(tl!("Recommended tools")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Roomy).show(ui, |ui, _| {
-                let _ = Text::new(tl!("Recommended tools").to_string()).role(TypeRole::Heading).show(ui);
-                recommended_grid(ui, &recommended, &asked);
-            });
+            let _ = Section::fixed(tl!("Recommended tools").to_string())
+                .strength(HeaderStrength::Heading)
+                .quiet_header()
+                .header_gap(Gap::Section)
+                .controls(|ui, _| {
+                    Button::command("file.open")
+                        .label(tl!("Open file…"))
+                        .icon(IconId::new("folder_open"))
+                        .variant(Variant::PRIMARY)
+                        .show(ui);
+                })
+                .show(ui, |ui, _| {
+                    recommended_grid(ui, &recommended, &asked);
+                });
         })
         .section(StartPlace::BeforeRecent, |ui, _| {
             // The heading is the page's, with "Pin a tool…" at its end, as the framework's own sections show theirs.
@@ -205,8 +212,9 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 });
         })
         .section(StartPlace::AfterSections, |ui, _| {
-            let _ = Text::new(tl!("Privacy").to_string()).role(TypeRole::SectionCaption).shade(Shade::Muted).show(ui);
-            let _ = Text::new(tl!("PDFStrike works offline. No telemetry, no account, and no cloud processing.").to_string()).show(ui);
+            let _ = Text::new(tl!("PDFStrike works offline. No telemetry, no account, and no cloud processing.").to_string())
+                .shade(Shade::Muted)
+                .show(ui);
         });
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -263,7 +271,6 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     for ask in asked.into_inner() {
         match ask {
             Asked::Select(id) => app.select_tool(ui.ctx(), id),
-            Asked::Open => app.open_dialog(),
             Asked::Unpin(id) => app.unpin_tool(id),
             // PLAN: assumed `PdfCraftApp::open_pin_tools(&mut self)` (pdf-dialogs-w9).
             Asked::PinTools => app.open_pin_tools(),

@@ -227,8 +227,7 @@ const SIGN: &[&str] = &[
     "sign.panel",
 ];
 const WINDOW: &[&str] = &["view.next_tab", "view.previous_tab"];
-const HELP: &[&str] =
-    &["help.shortcuts", SEP, "help.app_page", "help.github", "help.website", "help.discord", SEP, "help.check_updates", SEP, "help.about"];
+const HELP: &[&str] = &["help.shortcuts", SEP, "help.app_page", "help.github", "help.website", "help.discord", SEP, "help.about"];
 
 /// Where the menu bar lists command `id`: the English titles of its menu and submenu, top menu first,
 /// as [`MenuBar`] builds them. The shortcuts window groups its rows by them. `None` for a command
@@ -486,27 +485,49 @@ impl PdfCraftApp {
     /// View ▸ Tools: the All tools groups, each a submenu of its ready tools that no other menu
     /// lists, sections apart.
     fn tools_menu(&self, used: &[&str], mac: bool, windows: bool) -> Vec<Node> {
+        let single_item_owners: Vec<(&str, &str)> = TOOL_GROUPS
+            .iter()
+            .filter(|g| g.availability == Availability::Ready)
+            .filter_map(|group| {
+                let mut ids = group
+                    .sections
+                    .iter()
+                    .flat_map(|s| s.items.iter())
+                    .filter(|t| t.availability == Availability::Ready)
+                    .flat_map(|t| if t.actions.is_empty() { std::slice::from_ref(&t.command) } else { t.actions }.iter().copied())
+                    .filter(|id| commands::command(id).is_some() && !used.contains(id));
+                let first = ids.next()?;
+                ids.next().is_none().then_some((group.id, first))
+            })
+            .collect();
+        let mut seen: Vec<&str> = Vec::new();
         TOOL_GROUPS
             .iter()
             .filter(|g| g.availability == Availability::Ready)
-            .map(|group| {
+            .filter_map(|group| {
                 let mut nodes = Vec::new();
-                let mut seen: Vec<&str> = Vec::new();
                 for section in group.sections {
-                    nodes.push(Node::Separator);
+                    let mut section_nodes = Vec::new();
                     for tool in section.items.iter().filter(|t| t.availability == Availability::Ready) {
                         let actions: &[&'static str] = if tool.actions.is_empty() { std::slice::from_ref(&tool.command) } else { tool.actions };
                         for &id in actions {
-                            if commands::command(id).is_none() || used.contains(&id) || seen.contains(&id) {
+                            let owned_elsewhere = single_item_owners.iter().any(|&(owner, owned)| owned == id && owner != group.id);
+                            if commands::command(id).is_none() || used.contains(&id) || seen.contains(&id) || owned_elsewhere {
                                 continue;
                             }
                             seen.push(id);
                             let label = if tool.actions.is_empty() { Some(tl!(tool.label)) } else { None };
-                            nodes.push(self.menu_item(id, label, mac, windows));
+                            section_nodes.push(self.menu_item(id, label, mac, windows));
                         }
                     }
+                    if !section_nodes.is_empty() {
+                        if !nodes.is_empty() {
+                            nodes.push(Node::Separator);
+                        }
+                        nodes.extend(section_nodes);
+                    }
                 }
-                Node::submenu(tl!(group.label), nodes)
+                (!nodes.is_empty()).then(|| Node::submenu(tl!(group.label), nodes))
             })
             .collect()
     }

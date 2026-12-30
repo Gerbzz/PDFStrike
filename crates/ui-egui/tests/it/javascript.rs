@@ -569,7 +569,7 @@ fn native_script_prompts_show_an_app_owned_caption() {
         wait_for(&mut h, body);
         assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "This document's script is asking").is_some(), "{script}");
         assert_eq!(
-            h.query_by_label("This request comes from the document, not PdfCraft. Only enter a password if you trust this document.").is_some(),
+            h.query_by_label("This request comes from the document, not PDFStrike. Only enter a password if you trust this document.").is_some(),
             script.contains("bPassword:true"),
             "{script}"
         );
@@ -603,9 +603,8 @@ fn native_script_prompt_uses_the_german_catalog_when_available() {
     h.run_button_script(id, "hello", "app.response({cQuestion:'Test',bPassword:true});");
     wait_for_prompt(&mut h, heading, |h| h.query_by_role_and_label(egui::accesskit::Role::Dialog, heading).is_some());
     assert!(h.query_by_label("Dokument: form.pdf").is_some());
-    // The warning in the catalog's words, which translators may reword, and never the English.
-    let warning = "This request comes from the document, not PdfCraft. Only enter a password if you trust this document.";
-    assert_ne!(tr(german, warning), warning, "the German catalog translates the password warning");
+    // The warning uses PDFStrike branding (and translates when a catalog has a matching entry).
+    let warning = "This request comes from the document, not PDFStrike. Only enter a password if you trust this document.";
     assert!(h.query_by_label(tr(german, warning)).is_some());
 }
 

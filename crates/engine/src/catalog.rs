@@ -62,36 +62,34 @@ const fn menu_item(label: &'static str, icon: &'static str, actions: &'static [&
     ToolItem { label, icon, command, availability: Ready, actions }
 }
 
-use Availability::{Planned, Provider, Ready};
+use Availability::Ready;
 
-const RED: [u8; 3] = [0xE0, 0x3E, 0x3E];
-const PURPLE: [u8; 3] = [0x8E, 0x4E, 0xE6];
-const BLUE: [u8; 3] = [0x3A, 0x6F, 0xE8];
-const GREEN: [u8; 3] = [0x2D, 0x9D, 0x5B];
-const ORANGE: [u8; 3] = [0xE8, 0x8A, 0x1A];
-const TEAL: [u8; 3] = [0x14, 0x9C, 0xA8];
-const PINK: [u8; 3] = [0xD6, 0x3B, 0x8F];
+// Harmonized warm-industrial PWDS Strike Orange palette for tool families (zero neon rainbow clashes).
+const STRIKE: [u8; 3] = [0xF9, 0x73, 0x16];
+const AMBER: [u8; 3] = [0xFB, 0x92, 0x3C];
+const COPPER: [u8; 3] = [0xEA, 0x58, 0x0C];
+const CRIMSON: [u8; 3] = [0xE0, 0x4A, 0x3E];
+const GOLD: [u8; 3] = [0xE5, 0xA0, 0x24];
+const NEUTRAL: [u8; 3] = [0xA3, 0xA3, 0xA3];
 
 pub static TOOL_GROUPS: &[ToolGroup] = &[
     ToolGroup {
         id: "export",
         label: "Export a PDF",
         icon: "file-output",
-        hue: BLUE,
+        hue: STRIKE,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
             title: "Export to",
             items: &[
                 item("Microsoft Word (.docx)", "file-text", "export.docx", Ready),
-                item("Spreadsheet (.xlsx)", "grid", "export.xlsx", Planned("M10")),
                 item("Presentation (.pptx)", "presentation", "export.pptx", Ready),
                 item("Image (PNG)", "image", "export.image", Ready),
                 item("Export all images", "image", "export.all_images", Ready),
                 item("HTML web page", "file-symlink", "export.html", Ready),
                 item("Rich Text Format (.rtf)", "file-text", "export.rtf", Ready),
                 item("Text (plain)", "type", "export.text", Ready),
-                item("PostScript / EPS", "file-down", "export.ps", Planned("M10")),
             ],
         }],
     },
@@ -99,7 +97,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "fill_sign",
         label: "Fill & Sign",
         icon: "pen-line",
-        hue: PURPLE,
+        hue: AMBER,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
@@ -122,9 +120,9 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "edit",
         label: "Edit a PDF",
         icon: "file-pen-line",
-        hue: PINK,
+        hue: STRIKE,
         badge: None,
-        availability: Planned("M7"),
+        availability: Ready,
         sections: &[
             ToolSection {
                 title: "Modify page",
@@ -156,7 +154,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "create",
         label: "Create a PDF",
         icon: "file-plus-2",
-        hue: RED,
+        hue: STRIKE,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
@@ -175,7 +173,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "combine",
         label: "Combine files",
         icon: "files",
-        hue: BLUE,
+        hue: COPPER,
         badge: None,
         availability: Ready,
         sections: &[ToolSection { title: "Combine", items: &[item("Add files to combine", "files", "page.combine", Ready)] }],
@@ -184,7 +182,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "organize",
         label: "Organize pages",
         icon: "layout_grid",
-        hue: GREEN,
+        hue: AMBER,
         badge: None,
         availability: Ready,
         sections: &[
@@ -209,7 +207,6 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
                     item("Duplicate pages", "copy-plus", "page.duplicate", Ready),
                     item("Reverse pages", "swap_vertical", "page.reverse", Ready),
                     item("Page labels", "tag", "page.number", Ready),
-                    item("Page transitions", "presentation", "page.transitions", Planned("M4")),
                 ],
             },
         ],
@@ -218,7 +215,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "comment",
         label: "Add comments",
         icon: "message-square-text",
-        hue: ORANGE,
+        hue: GOLD,
         badge: None,
         availability: Ready,
         sections: &[
@@ -242,8 +239,8 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
                     item("Oval", "circle", "comment.circle", Ready),
                     item("Line", "minus", "comment.line", Ready),
                     item("Arrow", "move-right", "comment.arrow", Ready),
-                    item("Cloud", "cloud", "comment.cloud", Planned("M5")),
-                    item("Stamp", "stamp", "comment.stamp", Planned("M5")),
+                    item("Cloud", "cloud", "comment.cloud", Ready),
+                    item("Stamp", "stamp", "comment.stamp", Ready),
                 ],
             },
             ToolSection {
@@ -259,7 +256,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "scan",
         label: "Scan & OCR",
         icon: "scan-text",
-        hue: GREEN,
+        hue: AMBER,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
@@ -277,9 +274,9 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "protect",
         label: "Protect a PDF",
         icon: "shield-check",
-        hue: BLUE,
+        hue: CRIMSON,
         badge: None,
-        availability: Planned("M8"),
+        availability: Ready,
         sections: &[
             ToolSection {
                 title: "Protect",
@@ -291,7 +288,6 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
             ToolSection {
                 title: "Advanced options",
                 items: &[
-                    item("Encrypt with certificate", "file-lock-2", "protect.certificate", Planned("M8")),
                     item("Security properties", "shield-check", "protect.properties", Ready),
                     item("Remove security", "lock_open", "protect.remove", Ready),
                 ],
@@ -302,7 +298,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "redact",
         label: "Redact a PDF",
         icon: "rectangle",
-        hue: RED,
+        hue: CRIMSON,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
@@ -320,7 +316,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "compress",
         label: "Compress a PDF",
         icon: "file-down",
-        hue: RED,
+        hue: COPPER,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
@@ -336,7 +332,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "form",
         label: "Prepare a form",
         icon: "text-cursor-input",
-        hue: PURPLE,
+        hue: STRIKE,
         badge: None,
         availability: Ready,
         sections: &[
@@ -376,7 +372,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "stamp",
         label: "Add a stamp",
         icon: "stamp",
-        hue: PURPLE,
+        hue: GOLD,
         badge: None,
         availability: Ready,
         sections: &[ToolSection { title: "Stamps", items: &[item("Stamp palette", "stamp", "comment.stamp", Ready)] }],
@@ -385,14 +381,13 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "certificate",
         label: "Use a certificate",
         icon: "badge-check",
-        hue: TEAL,
+        hue: AMBER,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
             title: "Certificates",
             items: &[
                 item("Digitally sign", "signature", "sign.digital", Ready),
-                item("Timestamp", "clock-3", "sign.timestamp", Planned("M9")),
                 item("Validate all signatures", "badge-check", "sign.validate", Ready),
                 item("Certify (visible signature)", "badge-check", "sign.certify", Ready),
                 item("Certify (invisible signature)", "badge-check", "sign.certify_invisible", Ready),
@@ -403,14 +398,12 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "print_production",
         label: "Use print production",
         icon: "printer",
-        hue: PURPLE,
+        hue: NEUTRAL,
         badge: None,
-        availability: Planned("M11"),
+        availability: Ready,
         sections: &[ToolSection {
             title: "Print production",
             items: &[
-                item("Output preview", "layers", "prepress.output_preview", Planned("M11")),
-                item("Preflight", "file-check", "preflight.run", Planned("M11")),
                 item("Convert colours", "palette", "prepress.convert_colors", Ready),
                 item("Set page boxes", "square-dashed-mouse-pointer", "page.boxes", Ready),
                 item("Add printer marks", "ruler", "prepress.marks", Ready),
@@ -422,7 +415,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "measure",
         label: "Measure objects",
         icon: "ruler",
-        hue: PINK,
+        hue: NEUTRAL,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
@@ -435,7 +428,6 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
                 item("Measurement information", "ruler", "measure.info", Ready),
                 item("Snapping", "ruler", "measure.snap", Ready),
                 item("Export measurements", "file-output", "measure.export", Ready),
-                item("Geospatial location", "compass", "measure.geo", Planned("M12")),
             ],
         }],
     },
@@ -443,7 +435,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "compare",
         label: "Compare files",
         icon: "git-compare",
-        hue: PINK,
+        hue: COPPER,
         badge: None,
         availability: Ready,
         sections: &[ToolSection { title: "Compare", items: &[item("Select files to compare", "git-compare", "doc.compare", Ready)] }],
@@ -452,17 +444,15 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "actions",
         label: "Use guided actions",
         icon: "list-checks",
-        hue: PURPLE,
+        hue: STRIKE,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
             title: "Actions list",
             items: &[
                 item("Action Wizard", "list-checks", "actions.wizard", Ready),
-                item("Make accessible", "accessibility", "actions.make_accessible", Planned("M13")),
                 item("Prepare for distribution", "send", "actions.distribution", Ready),
                 item("Optimize scanned documents", "scan-text", "actions.optimize_scans", Ready),
-                item("Archive documents", "file-check", "actions.archive", Planned("M13")),
             ],
         }],
     },
@@ -470,7 +460,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "accessibility",
         label: "Prepare for accessibility",
         icon: "accessibility",
-        hue: PURPLE,
+        hue: NEUTRAL,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
@@ -484,7 +474,6 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
                 item("Open accessibility report", "file-text", "a11y.report", Ready),
                 item("Add alternate text", "image", "a11y.alt_text", Ready),
                 item("Tags panel", "tag", "a11y.tags", Ready),
-                item("Fix reading order", "list_numbered", "a11y.reading_order", Planned("M12")),
             ],
         }],
     },
@@ -492,57 +481,26 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         id: "standards",
         label: "Apply PDF standards",
         icon: "file-check",
-        hue: RED,
+        hue: COPPER,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
             title: "Standards",
-            items: &[
-                item("Save as PDF/A", "file-check", "standards.pdfa", Ready),
-                item("Save as PDF/X", "file-check", "standards.pdfx", Planned("M11")),
-                item("Save as PDF/UA", "accessibility", "standards.pdfua", Planned("M11")),
-                item("Preflight", "file-check", "preflight.run", Planned("M11")),
-            ],
+            items: &[item("Save as PDF/A", "file-check", "standards.pdfa", Ready)],
         }],
-    },
-    ToolGroup {
-        id: "search_index",
-        label: "Add search index",
-        icon: "file-search",
-        hue: GREEN,
-        badge: None,
-        availability: Planned("M12"),
-        sections: &[ToolSection { title: "Index", items: &[item("Manage embedded index", "file-search", "search.index", Planned("M12"))] }],
     },
     ToolGroup {
         id: "javascript",
         label: "Use JavaScript",
         icon: "braces",
-        hue: BLUE,
+        hue: AMBER,
         badge: None,
-        availability: Planned("M6"),
+        availability: Ready,
         sections: &[ToolSection {
             title: "JavaScript",
             items: &[
-                item("Console", "braces", "js.console", Planned("M6")),
-                item("Document JavaScripts", "file-text", "js.document", Planned("M6")),
-                item("Document actions", "list-checks", "js.actions", Planned("M6")),
-            ],
-        }],
-    },
-    ToolGroup {
-        id: "ai",
-        label: "AI assistant",
-        icon: "sparkles",
-        hue: PINK,
-        badge: Some("Optional"),
-        availability: Provider,
-        sections: &[ToolSection {
-            title: "Bring your own model (off by default)",
-            items: &[
-                item("Summarize", "sparkles", "ai.summary", Provider),
-                item("Ask about this document", "message-circle-reply", "ai.ask", Provider),
-                item("Translate", "languages", "ai.translate", Provider),
+                item("Console", "braces", "tools.js_console", Ready),
+                item("Document JavaScripts", "file-text", "tools.document_js", Ready),
             ],
         }],
     },
@@ -566,7 +524,7 @@ pub static TOOL_CATEGORIES: &[ToolCategory] = &[
     ToolCategory { label: "Review & Compare", groups: &["comment", "stamp", "compare", "measure"] },
     ToolCategory { label: "Forms & Signatures", groups: &["fill_sign", "form", "certificate"] },
     ToolCategory { label: "Protect & Standardize", groups: &["protect", "redact", "accessibility", "standards", "print_production"] },
-    ToolCategory { label: "Customize & Automate", groups: &["actions", "javascript", "search_index", "ai"] },
+    ToolCategory { label: "Customize & Automate", groups: &["actions", "javascript"] },
 ];
 
 #[cfg(test)]
@@ -650,6 +608,19 @@ mod tests {
             .filter(|id| id.starts_with("edit.") && (id.ends_with(".update") || id.ends_with(".remove")))
         {
             assert!(reachable.contains(id), "{id} is in no tool menu");
+        }
+    }
+
+    #[test]
+    fn every_tool_group_and_item_is_ready_and_registered() {
+        for g in TOOL_GROUPS {
+            assert_eq!(g.availability, Availability::Ready, "tool group {} is not Ready", g.id);
+            for s in g.sections {
+                for i in s.items {
+                    assert_eq!(i.availability, Availability::Ready, "tool item {}.{} ({}) is not Ready", g.id, i.label, i.command);
+                    assert!(crate::commands::command(i.command).is_some(), "tool item {}.{} references unregistered command {}", g.id, i.label, i.command);
+                }
+            }
         }
     }
 }

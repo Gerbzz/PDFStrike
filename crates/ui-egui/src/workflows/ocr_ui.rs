@@ -272,7 +272,7 @@ fn engine_unavailable_text(engine: EngineChoice) -> Option<String> {
     Some(match engine {
         EngineChoice::Tesseract => crate::i18n::t(&why).to_string(),
         _ => tl!(
-            "Text recognition isn't installed: its model files are missing. Reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them."
+            "Text recognition isn't installed: its model files are missing. Reinstall PDFStrike, or set PDFCRAFT_MODELS to the folder that holds them."
         )
         .to_string(),
     })

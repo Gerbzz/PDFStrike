@@ -73,10 +73,9 @@ pub(super) enum Notice {
     LockSignatures,
 }
 
-/// One page notice bar with the icon `icon`.
-fn bar(_tone: Tone, icon: IconId, text: String) -> Bar<'static> {
-    // Production paints every notice bar on the soft accent surface, whatever it warns of; the icon says which kind.
-    Bar::new(Tone::Info, text).layout(NoticeLayout::Bar).icon(NoticeIcon::Custom(icon.into()))
+/// One page notice bar with semantic tone `tone` and icon `icon`.
+fn bar(tone: Tone, icon: IconId, text: String) -> Bar<'static> {
+    Bar::new(tone, text).layout(NoticeLayout::Bar).icon(NoticeIcon::Custom(icon.into()))
 }
 
 /// What decides which notices [`notices`] shows, besides the document itself.
@@ -225,7 +224,7 @@ pub(super) fn notices(
         Some((
             IconId::new("triangle-alert"),
             Tone::Warn,
-            tl!("This is a dynamic XFA form, which PdfCraft can't display yet. What you see is the file's placeholder page.").to_string(),
+            tl!("This is a dynamic XFA form, which PDFStrike can't display yet. What you see is the file's placeholder page.").to_string(),
             false,
         ))
     } else if info.xfa == Some(pdfcraft_render::Xfa::Static) {
@@ -324,13 +323,13 @@ fn cut_pages_bar(view: &mut DocView, ui: &mut egui::Ui) {
     let n = cut.len();
     let text = if n == 1 {
         crate::i18n::fmt(
-            tl!("Page {page} holds more content than PdfCraft can read: part of it isn't drawn, and only part of its text can be found or copied."),
+            tl!("Page {page} holds more content than PDFStrike can read: part of it isn't drawn, and only part of its text can be found or copied."),
             &[("page", &page)],
         )
     } else {
         crate::i18n::fmt(
             tl!(
-                "{n} pages hold more content than PdfCraft can read, page {page} first: parts of them aren't drawn, and only part of their text can be found or copied."
+                "{n} pages hold more content than PDFStrike can read, page {page} first: parts of them aren't drawn, and only part of their text can be found or copied."
             ),
             &[("n", &n.to_string()), ("page", &page)],
         )

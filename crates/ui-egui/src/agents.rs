@@ -155,7 +155,7 @@ impl PdfCraftApp {
             return Err(format!("agents can't change the agent settings: the person sets them in Preferences › {PAGE_TITLE}"));
         }
         if agents.link.is_none() {
-            return Err("the agent settings can't be changed while PdfCraft runs with --control; change them in a run without it".into());
+            return Err("the agent settings can't be changed while PDFStrike runs with --control; change them in a run without it".into());
         }
         if prefs.settings.control_port > u32::from(u16::MAX) {
             return Err(format!("the control port must be 0 to {}, not {}", u16::MAX, prefs.settings.control_port));
@@ -248,7 +248,7 @@ pub(crate) fn bound_request(app: &PdfCraftApp, params: &Value) -> Result<(String
     let held = app.agent_folders.as_ref().is_some_and(|now| same(&read, &now.read) && same(&write, &now.write));
     if !held {
         return Err(
-            "the agent folders in PdfCraft's Preferences › AI Integrations changed; nothing was done: check agent_folders and try again".into()
+            "the agent folders in PDFStrike's Preferences › AI Integrations changed; nothing was done: check agent_folders and try again".into()
         );
     }
     Ok((method.to_owned(), params.get("params").cloned().unwrap_or_else(|| json!({}))))

@@ -200,7 +200,7 @@ impl StackDialog for ScriptPromptDialog {
             if *password {
                 prompt = prompt.tone(
                     Tone::Warn,
-                    tl!("This request comes from the document, not PdfCraft. Only enter a password if you trust this document.").to_string(),
+                    tl!("This request comes from the document, not PDFStrike. Only enter a password if you trust this document.").to_string(),
                 );
             }
             if !title.is_empty() {

@@ -115,6 +115,10 @@ impl Project {
         store::open(path)
     }
 
+    pub fn open_project_bytes(bytes: &[u8]) -> Result<Self, String> {
+        store::open_bytes(bytes)
+    }
+
     fn document(&self) -> Result<Document, String> {
         Self::document_for(&self.source, &self.edits[..self.cursor])
     }

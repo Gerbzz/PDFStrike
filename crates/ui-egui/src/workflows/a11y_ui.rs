@@ -773,7 +773,7 @@ impl StackDialog for AltTextDialog {
                         Notice::new(
                             Tone::Warn,
                             crate::i18n::fmt(
-                                tl!("This document has more than {n} tags, the most PdfCraft reads. Figures in later tags are not listed."),
+                                tl!("This document has more than {n} tags, the most PDFStrike reads. Figures in later tags are not listed."),
                                 &[("n", &MAX_STRUCTURE_ELEMENTS.to_string())],
                             ),
                         )
@@ -841,7 +841,7 @@ fn open_alt_text_over(app: &mut PdfCraftApp, ctx: &egui::Context, id: DocId, lis
         let message = if truncated {
             crate::i18n::fmt(
                 tl!(
-                    "No tagged figures were found in the first {n} tags. This document has more tags than PdfCraft reads, so later figures are not listed."
+                    "No tagged figures were found in the first {n} tags. This document has more tags than PDFStrike reads, so later figures are not listed."
                 ),
                 &[("n", &MAX_STRUCTURE_ELEMENTS.to_string())],
             )
